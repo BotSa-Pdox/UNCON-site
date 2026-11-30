@@ -1,23 +1,47 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, ArrowUpRight, MoveUpRight } from 'lucide-react'
-import { ChatWidget } from '@/components/chat-widget'
+import { ChatLoader } from '@/components/chat-loader'
+import { PostCard } from '@/components/post-card'
 import { PublicShell } from '@/components/site-shell'
-import { getPageCopy, getPublishedProjects } from '@/lib/site-data'
+import { formatDate } from '@/lib/format'
+import { donateUrl, volunteerUrl } from '@/lib/site-url'
+import { getPageCopy, getPublishedPosts, getPublishedProjects, projectStatus } from '@/lib/site-data'
+
+// Cached for speed; saving in the admin panel refreshes it immediately.
+export const revalidate = 60
+
+const partners = ['Shreejana Development Centre', 'Child Development Society', 'National Youth Council', 'Lions Club of Narayangarh Diyalo', 'Aama Foundation']
+const donateProps = /^https?:/.test(donateUrl) ? { target: '_blank', rel: 'noopener noreferrer' } : {}
 
 export default async function HomePage() {
-  const [copy, projects] = await Promise.all([getPageCopy('home'), getPublishedProjects()])
+  const [copy, posts, projects] = await Promise.all([getPageCopy('home'), getPublishedPosts(8), getPublishedProjects(3)])
+  const story = posts.find((p) => p.category.toLowerCase() === 'stories')
+  const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
   return <PublicShell><main>
-    <section className="hero-section"><div className="hero-image"><Image src="/uncon-community.png" alt="Community members working together in a garden with Nepal’s green foothills in the distance" fill priority sizes="100vw" /></div><div className="hero-overlay" /><div className="hero-content"><p className="eyebrow light-eyebrow"><span className="eyebrow-dot" /> Community, connected.</p><h1>{copy.title || 'The future looks better when we build it together.'}</h1><p className="hero-subtitle">{copy.intro || 'We connect people, ideas and resources to make locally led change possible.'}</p><div className="hero-actions"><Link className="button button-light" href="/about">Get to know us <ArrowUpRight size={16} /></Link><Link className="hero-link" href="/initiatives">Explore our work <ArrowRight size={16} /></Link></div></div><div className="hero-note"><span>01 / 03</span><span>Rooted in community. Open to possibility.</span><ArrowDown size={15} /></div></section>
-    <section className="intro-section page-wrap"><div className="intro-aside"><span className="section-index">A different kind of change</span><span className="vertical-line" /><span className="small-note">Start with the people closest to the challenge.</span></div><div className="intro-copy"><p className="eyebrow">Change, locally led.</p><h2>Good work begins with a better question.</h2><p>What matters to the people who live here? What strengths are already in place? And what could become possible if the right people built the answer together?</p><Link className="text-link" href="/about">A little about UNCON <ArrowUpRight size={16} /></Link></div><div className="intro-stamp"><span className="stamp-ring">LISTEN · CONNECT · GROW · </span><span className="stamp-mark">u.</span></div></section>
-    <section className="approach-section"><div className="page-wrap"><div className="section-heading"><div><p className="eyebrow"><span className="eyebrow-dot" /> How we work</p><h2>People make<br />the difference.</h2></div><p>Lasting progress isn’t delivered to a community. It’s shaped with one—through trust, shared ideas and the patient work of turning possibility into action.</p></div><div className="approach-grid"><article className="approach-card approach-card-1"><span>01</span><h3>Listen first.</h3><p>We begin with curiosity and respect for the knowledge communities already hold.</p><MoveUpRight size={20} aria-hidden="true" /></article><article className="approach-card approach-card-2"><span>02</span><h3>Build together.</h3><p>We bring people and partners into the same conversation, then make room for local leadership.</p><MoveUpRight size={20} aria-hidden="true" /></article><article className="approach-card approach-card-3"><span>03</span><h3>Keep growing.</h3><p>We focus on relationships and practical ideas that can adapt and endure.</p><MoveUpRight size={20} aria-hidden="true" /></article></div></div></section>
-    <section className="work-section page-wrap"><div className="work-heading"><div><p className="eyebrow"><span className="eyebrow-dot" /> Areas of focus</p><h2>Small steps.<br />Shared momentum.</h2></div><Link href="/initiatives" className="text-link">Explore all initiatives <ArrowUpRight size={16} /></Link></div><div className="work-grid">{(projects.length ? projects.slice(0, 3) : [
-      { id: 'focus-1', slug: 'community-partnerships', category: 'Community', title: 'Community partnerships', excerpt: 'Making space for community priorities to lead the way.', location: 'Nepal' },
-      { id: 'focus-2', slug: 'learning-together', category: 'Learning', title: 'Learning together', excerpt: 'Connecting people and ideas through shared learning.', location: 'Nepal' },
-      { id: 'focus-3', slug: 'local-possibility', category: 'Opportunity', title: 'Local possibility', excerpt: 'Supporting ideas that grow from the ground up.', location: 'Nepal' },
-    ]).map((project, index) => <Link href={`/initiatives#${project.slug}`} className={`work-card work-card-${index + 1}`} key={project.id}><span className="work-card-top"><span>{String(index + 1).padStart(2, '0')} / {project.category}</span><ArrowUpRight size={17} /></span><span className="work-card-title">{project.title}</span><span className="work-card-description">{project.excerpt}</span><span className="work-card-location">{project.location}</span></Link>)}</div></section>
-    <section className="quote-section"><div className="quote-content"><span className="quote-mark">“</span><blockquote>When we make room for people to shape the decisions that affect them, change feels different. It belongs to everyone.</blockquote><span className="quote-caption">A belief at the heart of our work</span></div></section>
-    <section className="cta-section page-wrap"><div className="cta-orbit" aria-hidden="true"><span /><span /><span /></div><p className="eyebrow"><span className="eyebrow-dot" /> Better, together</p><h2>There’s more than one<br />way to make a difference.</h2><p>Bring a question, an idea or a willingness to listen. We’d love to begin there.</p><Link href="/contact" className="button button-dark">Start a conversation <ArrowUpRight size={16} /></Link></section>
-    <ChatWidget />
+    <section className="hero"><div className="hero-media"><Image src="/uncon-hero.webp" alt="" fill priority sizes="100vw" quality={70} /></div>
+      <div className="wrap"><div className="hero-inner">
+        <p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p className="lead">{copy.intro}</p>
+        <div className="hero-actions"><a className="btn btn-red" href={donateUrl} {...donateProps}>Donate</a><Link className="btn btn-ghost-light" href="/contact?interest=member">Become a member</Link><a className="btn btn-ghost-light" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></div>
+      </div></div></section>
+
+    <section className="section"><div className="wrap welcome"><div><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></div>
+      {story ? <Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link>
+        : <div className="story-img" style={{ borderRadius: 8, overflow: 'hidden', minHeight: 260, background: 'var(--blue-soft)' }} aria-hidden="true" />}
+    </div></section>
+
+    <section className="section section-soft"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Latest events</p><h2>News &amp; events</h2></div><Link href="/blog" className="text-link">All news &amp; events →</Link></div>
+      {latest.length ? <div className="grid">{latest.map((p) => <PostCard key={p.id} post={p} />)}</div> : <div className="empty">New stories and events will appear here soon.</div>}</div></section>
+
+    <section className="section"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Our work</p><h2>Projects we are proud of</h2></div><Link href="/projects" className="text-link">All projects →</Link></div>
+      {projects.length ? <div className="grid">{projects.map((p) => <Link key={p.id} href={`/projects/${p.slug}`} className="card"><div className="card-img">{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className={`tag ${projectStatus(p.status) === 'completed' ? 'tag-done' : ''}`}>{projectStatus(p.status) === 'completed' ? 'Completed' : 'Ongoing'}</span>{p.location && <span>{p.location}</span>}</div><h3>{p.title}</h3><p>{p.excerpt}</p><span className="card-more">View project →</span></div></Link>)}</div> : <div className="empty">Projects will be listed here soon.</div>}</div></section>
+
+    <section className="cta-band"><div className="wrap"><h2>Create a long lasting impact with us</h2><p>Your donation can empower a sector of a needy and struggling community.</p><a className="btn btn-white" href={donateUrl} {...donateProps}>Donate now</a></div></section>
+
+    <section className="section"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Be a part of our community</p><h2>Join us</h2></div></div>
+      <div className="join-grid"><div className="join-card"><h3>Become a member</h3><p>Join the UNCON network and help shape our work in Nepal and beyond.</p><Link href="/contact?interest=member" className="btn btn-blue">Join now</Link></div>
+        <div className="join-card"><h3>PVSA / Volunteer registration</h3><p>Give your time and skills to support our programs and events.</p><a href={volunteerUrl} target="_blank" rel="noopener noreferrer" className="btn btn-red">Register now</a></div></div></div></section>
+
+    <section className="section section-soft"><div className="wrap"><div className="section-head" style={{ justifyContent: 'center', textAlign: 'center' }}><div><p className="eyebrow">Together we do more</p><h2>Our partners</h2></div></div><div className="partners">{partners.map((n) => <div className="partner" key={n}>{n}</div>)}</div></div></section>
+    <ChatLoader />
   </main></PublicShell>
 }

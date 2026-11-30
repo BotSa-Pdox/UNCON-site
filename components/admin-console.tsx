@@ -1,27 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { authClient } from '@/lib/auth-client'
-import { pageDefaults } from '@/lib/page-content'
+import { useEffect, useState } from 'react'
 
-const resources = [
-  ['pages', 'Site pages'], ['projects', 'Initiatives'], ['communities', 'Communities'], ['gallery', 'Gallery'],
-  ['team', 'Our people'], ['knowledge', 'Knowledge base'], ['contacts', 'Inbox'], ['assistant', 'Chat settings'],
-] as const
+const resources = [['knowledge', 'Chatbot knowledge base'], ['assistant', 'Chatbot settings'], ['contacts', 'Inbox']] as const
 const blankRecord: Record<string, object> = {
-  projects: { title: 'New initiative', slug: 'new-initiative', excerpt: '', description: '', category: 'Community', status: 'active', location: 'Nepal', imageUrl: '', impact: [], published: false },
-  communities: { name: 'New community', slug: 'new-community', location: '', summary: '', imageUrl: '', projectSlugs: [], published: false },
-  gallery: { title: '', category: 'Community', imageUrl: '', altText: '', location: '', published: false },
-  team: { name: '', role: '', bio: '', imageUrl: '', sortOrder: 0, published: false },
   knowledge: { title: '', sourceType: 'text', sourceUrl: '', content: '', enabled: true },
 }
 
-export function AdminConsole({ email }: { email: string }) {
-  const router = useRouter()
-  const [active, setActive] = useState<string>('pages')
-  const [editor, setEditor] = useState(() => JSON.stringify(pageDefaults, null, 2))
+export function AdminConsole() {
+  const [active, setActive] = useState<string>('knowledge')
+  const [editor, setEditor] = useState('[]')
   const [status, setStatus] = useState('Select a section and save changes when ready.')
   const [busy, setBusy] = useState(false)
   const [deleteId, setDeleteId] = useState('')
@@ -38,6 +26,8 @@ export function AdminConsole({ email }: { email: string }) {
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Unable to load this section.') }
     finally { setBusy(false) }
   }
+  useEffect(() => { load(active) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [active])
   async function save() {
     setBusy(true); setStatus('Saving…')
     try {
@@ -84,15 +74,13 @@ export function AdminConsole({ email }: { email: string }) {
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Import failed.') }
     finally { setBusy(false) }
   }
-  async function signOut() { await authClient.signOut(); router.push('/admin/login'); router.refresh() }
-  return <main className="admin-page"><header className="admin-topbar"><div><Link className="brand" href="/"><span className="brand-mark">u.</span><span className="brand-word">uncon<span className="brand-period">.</span></span></Link><span>Website dashboard</span></div><div><span>{email}</span><button className="admin-button secondary" onClick={signOut}>Sign out</button></div></header><div className="admin-main"><p className="eyebrow"><span className="eyebrow-dot" /> Private workspace</p><h1>Good to have you here.</h1><p>Update the site, manage visitor enquiries, and keep the chatbot grounded in approved information.</p>
+  return <div className="admin-legacy"><div className="adm-page-head"><div><h1>Chatbot &amp; inbox</h1><p className="adm-hint">Advanced tools: edit what the chatbot knows, its settings, and visitor messages. These sections use a technical (JSON) editor.</p></div></div>
     <nav className="admin-tabs" aria-label="Dashboard sections">{resources.map(([key, label]) => <button type="button" key={key} aria-pressed={active === key} onClick={() => { setActive(key); setDeleteId(''); setStatus('Section selected. Load its current data to begin.'); }}>{label}</button>)}</nav>
-    <section className="admin-panel"><h2>{resources.find(([key]) => key === active)?.[1]}</h2><p>Edit records as JSON. Published website content must be reviewed and fact-checked before making it live.</p>
+    <section className="admin-panel"><h2>{resources.find(([key]) => key === active)?.[1]}</h2>
       {active === 'knowledge' && <div className="admin-import"><p className="admin-help">Import a .txt, .pdf, or .docx file, or enter a public https:// page. Text is extracted and stored in Neon; files themselves are not retained.</p><div className="admin-control-row"><label className="sr-only" htmlFor="knowledge-title">Knowledge item title</label><input id="knowledge-title" className="admin-input" value={importTitle} onChange={(event) => setImportTitle(event.target.value)} placeholder="Source title" /><label className="sr-only" htmlFor="knowledge-file">Choose a knowledge file</label><input id="knowledge-file" type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(event) => setImportFile(event.target.files?.[0] || null)} /></div><div className="admin-control-row" style={{ marginTop: 9 }}><label className="sr-only" htmlFor="knowledge-url">Public HTTPS URL to import</label><input id="knowledge-url" className="admin-input" type="url" value={importUrl} onChange={(event) => setImportUrl(event.target.value)} placeholder="https://example.org/about" /><button className="admin-button secondary" disabled={busy} onClick={importKnowledge}>Import source</button></div></div>}
       <label className="sr-only" htmlFor="admin-editor">Edit {resources.find(([key]) => key === active)?.[1]} data as JSON</label><textarea id="admin-editor" className="admin-editor" spellCheck={false} value={editor} onChange={(event) => setEditor(event.target.value)} />
-      <div className="admin-control-row"><button type="button" className="admin-button" onClick={save} disabled={busy}>Save changes</button><button type="button" className="admin-button secondary" onClick={() => load()} disabled={busy}>Reload</button>{['projects','communities','gallery','team','knowledge'].includes(active) && <><button type="button" className="admin-button secondary" onClick={addRecord}>Add draft</button><input className="admin-input" value={deleteId} onChange={(event) => setDeleteId(event.target.value)} placeholder="Record ID to remove" aria-label="Record ID to remove" /><button type="button" className="admin-button secondary" onClick={removeRecord} disabled={busy}>Remove record</button></>}</div><p className="admin-status" role="status" aria-live="polite">{status}</p>
-      {active === 'pages' && <p className="admin-help">Use the page keys about, initiatives, communities, gallery, team, contact, and home. Each page supports eyebrow, title, intro, body, imageUrl, and videoUrl. Video embeds are limited to YouTube and Vimeo.</p>}
+      <div className="admin-control-row"><button type="button" className="admin-button" onClick={save} disabled={busy}>Save changes</button><button type="button" className="admin-button secondary" onClick={() => load()} disabled={busy}>Reload</button>{active === 'knowledge' && <><button type="button" className="admin-button secondary" onClick={addRecord}>Add draft</button><input className="admin-input" value={deleteId} onChange={(event) => setDeleteId(event.target.value)} placeholder="Record ID to remove" aria-label="Record ID to remove" /><button type="button" className="admin-button secondary" onClick={removeRecord} disabled={busy}>Remove record</button></>}</div><p className="admin-status" role="status" aria-live="polite">{status}</p>
       {active === 'knowledge' && <p className="admin-help">Each source is divided into overlapping text chunks and embedded with Gemini for semantic retrieval. Enable or disable entries in the JSON before saving.</p>}
     </section>
-  </div></main>
+  </div>
 }

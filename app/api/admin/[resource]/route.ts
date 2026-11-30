@@ -1,26 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { chatSettings, communities, contactSubmissions, galleryImages, knowledgeEntries, projects, siteContent, teamMembers } from '@/lib/db/schema'
-import { headers } from 'next/headers'
+import { chatSettings, communities, contactSubmissions, galleryImages, knowledgeEntries, siteContent, teamMembers } from '@/lib/db/schema'
 import { createEmbeddings, splitIntoChunks } from '@/lib/knowledge'
 import { pageDefaults } from '@/lib/site-data'
+import { cleanImage, cleanText, fail, isAdmin, revalidateSite } from '@/lib/api'
 
-const validResources = ['pages', 'projects', 'communities', 'gallery', 'team', 'knowledge', 'contacts', 'assistant']
-const cleanText = (value: unknown, max = 4000) => typeof value === 'string' ? value.trim().slice(0, max) : ''
-const cleanImage = (value: unknown) => {
-  const input = cleanText(value, 2048)
-  if (!input) return ''
-  if (input.startsWith('/') && !input.startsWith('//')) return input
-  try { return new URL(input).protocol === 'https:' ? input : '' } catch { return '' }
-}
-async function isAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  return Boolean(session?.user && process.env.ADMIN_EMAIL && session.user.email.toLowerCase() === process.env.ADMIN_EMAIL.trim().toLowerCase())
-}
-const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status })
+const validResources = ['pages', 'communities', 'gallery', 'team', 'knowledge', 'contacts', 'assistant']
 
 export async function GET(_request: Request, { params }: { params: Promise<{ resource: string }> }) {
   if (!await isAdmin()) return fail('Please sign in as the site administrator.', 401)
@@ -34,7 +21,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ res
         data = Object.fromEntries(Object.entries(pageDefaults).concat([['home', { eyebrow: 'Community, connected.', title: 'The future looks better when we build it together.', intro: 'We connect people, ideas and resources to make locally led change possible.', body: '' }]]).map(([key, value]) => [key, rows.find((row) => row.section === key)?.content || value]))
         break
       }
-      case 'projects': data = await db.select().from(projects).orderBy(desc(projects.createdAt)); break
       case 'communities': data = await db.select().from(communities).orderBy(desc(communities.createdAt)); break
       case 'gallery': data = await db.select().from(galleryImages).orderBy(desc(galleryImages.createdAt)); break
       case 'team': data = await db.select().from(teamMembers).orderBy(teamMembers.sortOrder); break
@@ -66,11 +52,13 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
         const content = Object.fromEntries(['eyebrow', 'title', 'intro', 'body', 'imageUrl', 'videoUrl'].map((key) => [key, cleanText(page[key], key === 'body' ? 6000 : 3000)]))
         await db.insert(siteContent).values({ id: randomUUID(), section, content, userId: 'site-admin', updatedAt: new Date() }).onConflictDoUpdate({ target: siteContent.section, set: { content, userId: 'site-admin', updatedAt: new Date() } })
       }
-      return NextResponse.json({ message: 'Page content saved. Review the public pages before publishing.' })
+      revalidateSite()
+      return NextResponse.json({ message: 'Page content saved.' })
     }
     if (resource === 'assistant') {
       const values = { id: 'default', botName: cleanText(body.botName, 80) || 'UNCON Guide', welcomeMessage: cleanText(body.welcomeMessage, 500), systemPrompt: cleanText(body.systemPrompt, 2000), enabled: body.enabled !== false, userId: 'site-admin', updatedAt: new Date() }
       await db.insert(chatSettings).values(values).onConflictDoUpdate({ target: chatSettings.id, set: values })
+      revalidateSite()
       return NextResponse.json({ message: 'Assistant settings saved.' })
     }
     if (resource === 'contacts') {
@@ -86,11 +74,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
       if (!item || typeof item !== 'object') continue
       const id = cleanText(item.id, 80) || randomUUID()
       const published = item.published !== false
-      if (resource === 'projects') {
-        const values = { id, slug: cleanText(item.slug, 120).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, ''), title: cleanText(item.title, 180), excerpt: cleanText(item.excerpt, 500), description: cleanText(item.description, 5000), category: cleanText(item.category, 80), status: cleanText(item.status, 60) || 'active', location: cleanText(item.location, 120), imageUrl: cleanImage(item.imageUrl), impact: Array.isArray(item.impact) ? item.impact.slice(0, 10).map((value: unknown) => cleanText(value, 200)) : [], published, userId: 'site-admin', updatedAt: new Date() }
-        if (!values.slug || !values.title || !values.excerpt || !values.description || !values.category || !values.location) return fail('Each initiative needs a title, slug, summary, description, category and location.')
-        await db.insert(projects).values(values).onConflictDoUpdate({ target: projects.id, set: values })
-      } else if (resource === 'communities') {
+      if (resource === 'communities') {
         const values = { id, slug: cleanText(item.slug, 120).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, ''), name: cleanText(item.name, 180), location: cleanText(item.location, 120), summary: cleanText(item.summary, 2000), imageUrl: cleanImage(item.imageUrl), projectSlugs: Array.isArray(item.projectSlugs) ? item.projectSlugs.slice(0, 30).map((value: unknown) => cleanText(value, 120)) : [], published, userId: 'site-admin', updatedAt: new Date() }
         if (!values.slug || !values.name || !values.location || !values.summary) return fail('Each community needs a name, slug, location and summary.')
         await db.insert(communities).values(values).onConflictDoUpdate({ target: communities.id, set: values })
@@ -111,6 +95,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
         await db.insert(knowledgeEntries).values(values).onConflictDoUpdate({ target: knowledgeEntries.id, set: values })
       }
     }
+    revalidateSite()
     return NextResponse.json({ message: 'Changes saved.' })
   } catch (error) {
     const message = error instanceof Error && /duplicate key/i.test(error.message) ? 'That slug is already in use. Choose a unique slug.' : 'Unable to save these changes. Check required fields and try again.'
@@ -124,12 +109,12 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ r
   const id = new URL(request.url).searchParams.get('id') || ''
   if (!id || id.length > 80) return fail('A valid record ID is required.')
   try {
-    if (resource === 'projects') await db.delete(projects).where(eq(projects.id, id))
-    else if (resource === 'communities') await db.delete(communities).where(eq(communities.id, id))
+    if (resource === 'communities') await db.delete(communities).where(eq(communities.id, id))
     else if (resource === 'gallery') await db.delete(galleryImages).where(eq(galleryImages.id, id))
     else if (resource === 'team') await db.delete(teamMembers).where(eq(teamMembers.id, id))
     else if (resource === 'knowledge') await db.delete(knowledgeEntries).where(eq(knowledgeEntries.id, id))
     else return fail('Items in this section cannot be removed.', 405)
+    revalidateSite()
     return NextResponse.json({ ok: true })
   } catch { return fail('Unable to remove this record.', 500) }
 }

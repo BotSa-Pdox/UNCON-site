@@ -1,4 +1,6 @@
-import { boolean, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+import { boolean, customType, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core'
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' })
 
 export const authUser = pgTable('user', {
   id: text('id').primaryKey(),
@@ -51,6 +53,9 @@ export const projects = pgTable('projects', {
   excerpt: text('excerpt').notNull(), description: text('description').notNull(), category: text('category').notNull(),
   status: text('status').notNull().default('active'), location: text('location').notNull(), imageUrl: text('image_url').notNull().default(''),
   impact: jsonb('impact').$type<string[]>().notNull().default([]), published: boolean('published').notNull().default(true),
+  gallery: jsonb('gallery').$type<string[]>().notNull().default([]), objectives: jsonb('objectives').$type<string[]>().notNull().default([]),
+  activities: jsonb('activities').$type<string[]>().notNull().default([]), duration: text('duration').notNull().default(''),
+  relatedPosts: jsonb('related_posts').$type<string[]>().notNull().default([]),
   userId: text('user_id').notNull().default('system'), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
@@ -113,4 +118,18 @@ export const chatConversations = pgTable('chat_conversations', {
 export const chatMessages = pgTable('chat_messages', {
   id: text('id').primaryKey(), conversationId: text('conversation_id').notNull(), role: text('role').notNull(),
   content: text('content').notNull(), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const posts = pgTable('posts', {
+  id: text('id').primaryKey(), slug: text('slug').notNull().unique(), title: text('title').notNull(), excerpt: text('excerpt').notNull().default(''),
+  content: text('content').notNull().default(''), featuredImage: text('featured_image').notNull().default(''), author: text('author').notNull().default('UNCON'),
+  category: text('category').notNull().default('Latest'), tags: jsonb('tags').$type<string[]>().notNull().default([]),
+  status: text('status').notNull().default('draft'), publishedAt: timestamp('published_at', { withTimezone: true }),
+  userId: text('user_id').notNull().default('system'), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [index('posts_status_published_idx').on(t.status, t.publishedAt)])
+
+export const media = pgTable('media', {
+  id: text('id').primaryKey(), filename: text('filename').notNull(), mime: text('mime').notNull(), size: integer('size').notNull(),
+  data: bytea('data').notNull(), alt: text('alt').notNull().default(''), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })

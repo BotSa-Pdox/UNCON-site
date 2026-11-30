@@ -1,7 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
-  images: { unoptimized: true },
+  images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 31536000 },
+  async redirects() {
+    return [{ source: '/initiatives', destination: '/projects', permanent: true }]
+  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
