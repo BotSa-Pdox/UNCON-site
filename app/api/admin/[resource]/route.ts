@@ -8,6 +8,7 @@ import { pageDefaults } from '@/lib/site-data'
 import { isPrivateAddress } from '@/lib/net-guard'
 import { cleanImage, cleanText, fail, isAdmin, revalidateSite } from '@/lib/api'
 
+export const maxDuration = 60
 const validResources = ['pages', 'communities', 'gallery', 'team', 'knowledge', 'contacts', 'assistant']
 
 export async function GET(_request: Request, { params }: { params: Promise<{ resource: string }> }) {
@@ -89,10 +90,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
         await db.insert(teamMembers).values(values).onConflictDoUpdate({ target: teamMembers.id, set: values })
       } else if (resource === 'knowledge') {
         const content = cleanText(item.content, 120_000)
-        const chunks = splitIntoChunks(content)
-        const embeddings = await createEmbeddings(chunks)
-        const values = { id, title: cleanText(item.title, 180), sourceType: cleanText(item.sourceType, 40) || 'text', sourceUrl: cleanText(item.sourceUrl, 2048), content, chunks, embeddings, enabled: item.enabled !== false, userId: 'site-admin', updatedAt: new Date() }
-        if (!values.title || content.length < 100) return fail('Each knowledge source needs a title and at least 100 characters of text.')
+        const title = cleanText(item.title, 180)
+        if (!title || content.length < 100) return fail('Each knowledge source needs a title and at least 100 characters of text.')
+        // Re-embed only when the text changed or embeddings are missing (the editor never sends embeddings back).
+        const [existing] = await db.select({ content: knowledgeEntries.content, chunks: knowledgeEntries.chunks, embeddings: knowledgeEntries.embeddings }).from(knowledgeEntries).where(eq(knowledgeEntries.id, id)).limit(1)
+        const reusable = existing && existing.content === content && existing.embeddings?.length === existing.chunks.length && existing.chunks.length > 0
+        const chunks = reusable ? existing.chunks : splitIntoChunks(content)
+        const embeddings = reusable ? existing.embeddings : await createEmbeddings(chunks)
+        const values = { id, title, sourceType: cleanText(item.sourceType, 40) || 'text', sourceUrl: cleanText(item.sourceUrl, 2048), content, chunks, embeddings, enabled: item.enabled !== false, userId: 'site-admin', updatedAt: new Date() }
         await db.insert(knowledgeEntries).values(values).onConflictDoUpdate({ target: knowledgeEntries.id, set: values })
       }
     }
@@ -170,6 +175,6 @@ export async function POST(request: Request, context: { params: Promise<{ resour
     const chunks = splitIntoChunks(text)
     const embeddings = await createEmbeddings(chunks)
     await db.insert(knowledgeEntries).values({ id: randomUUID(), title, sourceType, sourceUrl, content: text, chunks, embeddings, enabled: true, userId: 'site-admin', updatedAt: new Date() })
-    return NextResponse.json({ message: `Imported ${chunks.length} text passages. ${embeddings.length ? 'Gemini embeddings are ready for semantic search.' : 'Embeddings will be available when the Google AI key is configured.'}` }, { status: 201 })
+    return NextResponse.json({ message: `Imported ${chunks.length} text passages. ${embeddings.length ? 'Gemini embeddings are ready for semantic search.' : 'Embeddings are not available (missing or failing Google AI key), so keyword search will be used. Re-save the entry later to retry.'}` }, { status: 201 })
   } catch { return fail('Unable to process this source. Try a smaller text-based file or public HTTPS page.', 400) }
 }
