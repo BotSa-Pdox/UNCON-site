@@ -18,7 +18,7 @@ export default async function HomePage() {
   const story = posts.find((p) => p.category.toLowerCase() === 'stories')
   const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
   return <PublicShell><main>
-    <section className="hero"><div className="hero-media"><Image src="/uncon-hero.webp" alt="" fill priority sizes="100vw" quality={70} /></div>
+    <section className="hero"><div className="hero-media"><Image src="/uncon-hero.webp" alt="" fill priority sizes="100vw" /></div>
       <div className="wrap"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p className="lead">{copy.intro}</p>
         <div className="hero-actions"><a className="btn btn-red" href={donateUrl} {...donateProps}>Donate</a><Link className="btn btn-ghost-light" href="/contact?interest=member">Become a member</Link><a className="btn btn-ghost-light" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></div>

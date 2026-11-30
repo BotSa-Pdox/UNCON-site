@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { chatSettings, communities, contactSubmissions, galleryImages, knowledgeEntries, siteContent, teamMembers } from '@/lib/db/schema'
 import { createEmbeddings, splitIntoChunks } from '@/lib/knowledge'
 import { pageDefaults } from '@/lib/site-data'
+import { isPrivateAddress } from '@/lib/net-guard'
 import { cleanImage, cleanText, fail, isAdmin, revalidateSite } from '@/lib/api'
 
 const validResources = ['pages', 'communities', 'gallery', 'team', 'knowledge', 'contacts', 'assistant']
@@ -153,7 +154,7 @@ export async function POST(request: Request, context: { params: Promise<{ resour
       if (url.protocol !== 'https:' || url.username || url.password || url.port) return fail('Only public HTTPS pages on standard ports can be imported.')
       const { lookup } = await import('node:dns/promises')
       const addresses = await lookup(url.hostname, { all: true, verbatim: true })
-      const privateAddress = (address: string) => /^(127\.|10\.|192\.168\.|169\.254\.)/.test(address) || /^172\.(1[6-9]|2\d|3[01])\./.test(address) || address === '::1' || /^(fc|fd|fe80):/i.test(address) || address === '0.0.0.0'
+      const privateAddress = isPrivateAddress
       if (!addresses.length || addresses.some((entry) => privateAddress(entry.address))) return fail('This URL is not publicly accessible.')
       const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'UNCONKnowledgeImporter/1.0' } })
       const type = response.headers.get('content-type') || ''

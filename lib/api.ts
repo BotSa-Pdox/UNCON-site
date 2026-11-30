@@ -9,7 +9,18 @@ import { slugify } from '@/lib/slug'
 
 export const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status })
 
+/** CSRF defence: refuse browser requests that were started from another website. */
+export async function sameOrigin(h: Headers) {
+  const site = h.get('sec-fetch-site')
+  if (site && site !== 'same-origin' && site !== 'none') return false
+  const origin = h.get('origin')
+  if (!origin) return true
+  const host = h.get('x-forwarded-host') || h.get('host')
+  try { return new URL(origin).host === host } catch { return false }
+}
+
 export async function isAdmin() {
+  if (!(await sameOrigin(await headers()))) return false
   const session = await auth.api.getSession({ headers: await headers() })
   const allowed = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   return Boolean(session?.user && allowed && session.user.email.toLowerCase() === allowed)

@@ -1,0 +1,231 @@
+diff --git a/.env.example b/.env.example
+index ab9fa86..bc6dfe5 100644
+--- a/.env.example
++++ b/.env.example
+@@ -8,6 +8,7 @@ BETTER_AUTH_URL=http://localhost:3000
+ TRUSTED_ORIGINS=
+ ADMIN_EMAIL=
+ # Generate: openssl rand -hex 24
++# Remove this line (and in Vercel) once your admin account exists.
+ ADMIN_SETUP_TOKEN=
+ # Optional until you want the chatbot (Google AI Studio key)
+ GOOGLE_GENERATIVE_AI_API_KEY=
+diff --git a/app/api/admin/[resource]/route.ts b/app/api/admin/[resource]/route.ts
+index b47d54f..1e5c6af 100644
+--- a/app/api/admin/[resource]/route.ts
++++ b/app/api/admin/[resource]/route.ts
+@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
+ import { chatSettings, communities, contactSubmissions, galleryImages, knowledgeEntries, siteContent, teamMembers } from '@/lib/db/schema'
+ import { createEmbeddings, splitIntoChunks } from '@/lib/knowledge'
+ import { pageDefaults } from '@/lib/site-data'
++import { isPrivateAddress } from '@/lib/net-guard'
+ import { cleanImage, cleanText, fail, isAdmin, revalidateSite } from '@/lib/api'
+ 
+ const validResources = ['pages', 'communities', 'gallery', 'team', 'knowledge', 'contacts', 'assistant']
+@@ -153,7 +154,7 @@ export async function POST(request: Request, context: { params: Promise<{ resour
+       if (url.protocol !== 'https:' || url.username || url.password || url.port) return fail('Only public HTTPS pages on standard ports can be imported.')
+       const { lookup } = await import('node:dns/promises')
+       const addresses = await lookup(url.hostname, { all: true, verbatim: true })
+-      const privateAddress = (address: string) => /^(127\.|10\.|192\.168\.|169\.254\.)/.test(address) || /^172\.(1[6-9]|2\d|3[01])\./.test(address) || address === '::1' || /^(fc|fd|fe80):/i.test(address) || address === '0.0.0.0'
++      const privateAddress = isPrivateAddress
+       if (!addresses.length || addresses.some((entry) => privateAddress(entry.address))) return fail('This URL is not publicly accessible.')
+       const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'UNCONKnowledgeImporter/1.0' } })
+       const type = response.headers.get('content-type') || ''
+diff --git a/app/api/auth/[...all]/route.ts b/app/api/auth/[...all]/route.ts
+index 01b9713..f56766d 100644
+--- a/app/api/auth/[...all]/route.ts
++++ b/app/api/auth/[...all]/route.ts
+@@ -4,13 +4,38 @@ import { NextResponse } from 'next/server'
+ import { auth } from '@/lib/auth'
+ import { db } from '@/lib/db'
+ import { authUser } from '@/lib/db/schema'
+-import { constantTimeEqual } from '@/lib/rate-limit'
++import { constantTimeEqual, enforceKeyLimit, enforceRateLimit } from '@/lib/rate-limit'
++import { sameOrigin } from '@/lib/api'
+ 
+ const handlers = toNextJsHandler(auth)
+-export const GET = handlers.GET
++const noStore = { 'Cache-Control': 'no-store' }
++const deny = (message: string, status: number, extra: Record<string, string> = {}) => NextResponse.json({ message }, { status, headers: { ...noStore, ...extra } })
++
++// Only the endpoints this site actually uses are reachable; everything else Better Auth offers is switched off.
++const allowedGet = new Set(['get-session', 'list-sessions', 'ok', 'error'])
++const allowedPost = new Set(['sign-in/email', 'sign-up/email', 'sign-out', 'change-password', 'revoke-session', 'revoke-sessions', 'revoke-other-sessions'])
++const authPath = (request: Request) => new URL(request.url).pathname.replace(/^\/api\/auth\/?/, '').replace(/\/+$/, '')
++
++export async function GET(request: Request) {
++  if (!allowedGet.has(authPath(request))) return deny('Not found.', 404)
++  return handlers.GET(request)
++}
+ 
+ export async function POST(request: Request) {
+-  const pathname = new URL(request.url).pathname
++  const path = authPath(request)
++  if (!allowedPost.has(path)) return deny('Not found.', 404)
++  if (!(await sameOrigin(request.headers))) return deny('Request blocked.', 403)
++  const pathname = `/${path}`
++  try {
++    // Slow down password guessing: per visitor, and per e-mail address across all visitors.
++    if (path === 'sign-in/email') {
++      let email = ''
++      try { const body = await request.clone().json(); email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '' } catch { /* handled below */ }
++      if (!(await enforceRateLimit(request, 'admin-signin', 8, 15 * 60)) || !(await enforceKeyLimit('admin-signin-email', email || 'none', 20, 15 * 60))) return deny('Too many sign-in attempts. Please wait 15 minutes and try again.', 429, { 'Retry-After': '900' })
++    }
++    if (path === 'sign-up/email' && !(await enforceRateLimit(request, 'admin-setup', 5, 60 * 60))) return deny('Too many attempts. Please try again later.', 429, { 'Retry-After': '3600' })
++    if (path === 'change-password' && !(await enforceRateLimit(request, 'admin-password', 5, 15 * 60))) return deny('Too many attempts. Please try again later.', 429)
++  } catch { return deny('Service temporarily unavailable.', 503) } // fail closed if the limiter cannot run
+   if (pathname.endsWith('/sign-up/email')) {
+     let body: { email?: unknown } = {}
+     try { body = await request.clone().json() } catch { return NextResponse.json({ message: 'Invalid request.' }, { status: 400 }) }
+diff --git a/app/api/media/[id]/route.ts b/app/api/media/[id]/route.ts
+index 843cf0b..4a921ce 100644
+--- a/app/api/media/[id]/route.ts
++++ b/app/api/media/[id]/route.ts
+@@ -11,5 +11,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ id:
+   if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers })
+   const [row] = await db.select({ mime: media.mime, data: media.data }).from(media).where(eq(media.id, id)).limit(1)
+   if (!row) return new Response('Not found', { status: 404 })
+-  return new Response(new Uint8Array(row.data), { headers: { ...headers, 'Content-Type': row.mime, 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline' } })
++  return new Response(new Uint8Array(row.data), { headers: { ...headers, 'Content-Type': row.mime, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Cross-Origin-Resource-Policy': 'cross-origin', 'Content-Disposition': 'inline' } })
+ }
+diff --git a/lib/api.ts b/lib/api.ts
+index 531e471..ca09583 100644
+--- a/lib/api.ts
++++ b/lib/api.ts
+@@ -9,7 +9,18 @@ import { slugify } from '@/lib/slug'
+ 
+ export const fail = (message: string, status = 400) => NextResponse.json({ error: message }, { status })
+ 
++/** CSRF defence: refuse browser requests that were started from another website. */
++export async function sameOrigin(h: Headers) {
++  const site = h.get('sec-fetch-site')
++  if (site && site !== 'same-origin' && site !== 'none') return false
++  const origin = h.get('origin')
++  if (!origin) return true
++  const host = h.get('x-forwarded-host') || h.get('host')
++  try { return new URL(origin).host === host } catch { return false }
++}
++
+ export async function isAdmin() {
++  if (!(await sameOrigin(await headers()))) return false
+   const session = await auth.api.getSession({ headers: await headers() })
+   const allowed = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+   return Boolean(session?.user && allowed && session.user.email.toLowerCase() === allowed)
+diff --git a/lib/auth.ts b/lib/auth.ts
+index cbaaf50..45d3ac1 100644
+--- a/lib/auth.ts
++++ b/lib/auth.ts
+@@ -1,13 +1,17 @@
+ import { betterAuth } from 'better-auth'
+ import { pool } from '@/lib/db'
+ 
++if (process.env.NODE_ENV === 'production' && (process.env.BETTER_AUTH_SECRET || '').length < 32) {
++  throw new Error('BETTER_AUTH_SECRET must be set to a random value of at least 32 characters in production.')
++}
++
+ export const auth = betterAuth({
+   database: pool,
+   baseURL:
+     process.env.BETTER_AUTH_URL ??
+     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` :
+       process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : process.env.V0_RUNTIME_URL),
+-  emailAndPassword: { enabled: true, autoSignIn: true },
++  emailAndPassword: { enabled: true, autoSignIn: true, minPasswordLength: 12, maxPasswordLength: 128 },
+   trustedOrigins: [
+     ...(process.env.BETTER_AUTH_URL ? [new URL(process.env.BETTER_AUTH_URL).origin] : []),
+     ...(process.env.TRUSTED_ORIGINS ? process.env.TRUSTED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean) : []),
+@@ -25,7 +29,8 @@ export const auth = betterAuth({
+       ...(process.env.VERCEL_PROJECT_PRODUCTION_URL ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`] : []),
+     ] : []),
+   ],
+-  session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
++  session: { expiresIn: 60 * 60 * 12, updateAge: 60 * 60 },
++  ...(process.env.NODE_ENV === 'production' ? { advanced: { useSecureCookies: true } } : {}),
+   ...(process.env.NODE_ENV === 'development' && process.env.V0_RUNTIME_URL ? {
+     advanced: { defaultCookieAttributes: { sameSite: 'none' as const, secure: true } },
+   } : {}),
+diff --git a/lib/net-guard.ts b/lib/net-guard.ts
+new file mode 100644
+index 0000000..43428a7
+--- /dev/null
++++ b/lib/net-guard.ts
+@@ -0,0 +1,14 @@
++import { isIP } from 'node:net'
++
++/** True for loopback, private, link-local, carrier-grade NAT, multicast and other non-public addresses. */
++export function isPrivateAddress(address: string): boolean {
++  const mapped = address.toLowerCase().match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
++  const ip = mapped ? mapped[1] : address.toLowerCase()
++  if (isIP(ip) === 4) {
++    const [a, b, c] = ip.split('.').map(Number)
++    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
++      || (a === 192 && b === 168) || (a === 192 && b === 0 && c === 0) || (a === 198 && (b === 18 || b === 19))
++  }
++  if (isIP(ip) === 6) return ip === '::' || ip === '::1' || /^f[cd]/.test(ip) || /^fe[89ab]/.test(ip) || ip.startsWith('ff') || ip.startsWith('::ffff:')
++  return true // not a valid IP at all: treat as unsafe
++}
+diff --git a/lib/rate-limit.ts b/lib/rate-limit.ts
+index 42cf864..4cce551 100644
+--- a/lib/rate-limit.ts
++++ b/lib/rate-limit.ts
+@@ -4,13 +4,23 @@ import { db } from '@/lib/db'
+ import { chatRateLimits } from '@/lib/db/schema'
+ 
+ function requestIdentity(request: Request) {
+-  const forwarded = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
++  // Prefer headers set by the hosting platform; a client cannot forge these behind Vercel.
++  const forwarded = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip')?.trim()
++    || request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
+   const secret = process.env.BETTER_AUTH_SECRET || 'development-only'
+   return createHmac('sha256', secret).update(forwarded).digest('hex')
+ }
+ 
++/** Count a hit for a fixed key (e.g. one login e-mail across all IP addresses). Returns false once over the limit. */
++export async function enforceKeyLimit(scope: string, subject: string, limit: number, windowSeconds: number) {
++  return hit(createHash('sha256').update(`${scope}:${subject}`).digest('hex'), limit, windowSeconds)
++}
++
+ export async function enforceRateLimit(request: Request, scope: string, limit = 15, windowSeconds = 60) {
+-  const key = createHash('sha256').update(`${scope}:${requestIdentity(request)}`).digest('hex')
++  return hit(createHash('sha256').update(`${scope}:${requestIdentity(request)}`).digest('hex'), limit, windowSeconds)
++}
++
++async function hit(key: string, limit: number, windowSeconds: number) {
+   const [row] = await db.insert(chatRateLimits).values({ key, windowStart: new Date(), requestCount: 1 })
+     .onConflictDoUpdate({ target: chatRateLimits.key, set: {
+       windowStart: sql`CASE WHEN ${chatRateLimits.windowStart} <= NOW() - (${windowSeconds} * INTERVAL '1 second') THEN NOW() ELSE ${chatRateLimits.windowStart} END`,
+diff --git a/next.config.mjs b/next.config.mjs
+index 80f51c9..0390405 100644
+--- a/next.config.mjs
++++ b/next.config.mjs
+@@ -1,18 +1,28 @@
++const dev = process.env.NODE_ENV !== 'production'
++// Content-Security-Policy: scripts only from this site (plus Vercel analytics), no plugins, no framing by other sites.
++const csp = [
++  "default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''} https://va.vercel-scripts.com`, "style-src 'self' 'unsafe-inline'",
++  "img-src 'self' data: blob: https:", "font-src 'self' data:", `connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com${dev ? ' ws:' : ''}`,
++  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com', "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'",
++].join('; ')
++const noStore = [{ key: 'Cache-Control', value: 'no-store, max-age=0' }, { key: 'X-Frame-Options', value: 'DENY' }, { key: 'Content-Security-Policy', value: csp.replace("frame-ancestors 'self'", "frame-ancestors 'none'") }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
++
+ /** @type {import('next').NextConfig} */
+ const nextConfig = {
+-  typescript: { ignoreBuildErrors: true },
+   images: { formats: ['image/avif', 'image/webp'], minimumCacheTTL: 31536000 },
+   async redirects() {
+     return [{ source: '/initiatives', destination: '/projects', permanent: true }]
+   },
+   async headers() {
+     return [{ source: '/(.*)', headers: [
++      { key: 'Content-Security-Policy', value: csp },
++      { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+       { key: 'X-Content-Type-Options', value: 'nosniff' },
+       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+       { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+       ...(process.env.NODE_ENV === 'production' ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000' }] : []),
+-    ] }]
++    ] }, { source: '/admin/:path*', headers: noStore }, { source: '/api/admin/:path*', headers: noStore }, { source: '/api/auth/:path*', headers: noStore }]
+   },
+ }
+ 
