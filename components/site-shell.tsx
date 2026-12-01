@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import { NavLink } from '@/components/nav-link'
@@ -14,18 +15,8 @@ const links = [
 ]
 const external = /^https?:/.test(donateUrl)
 
-/** Mountains (Nepal) joined by a bridge (the USA–Nepal connection). */
-function BrandMark() {
-  return <svg className="brand-mark" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" focusable="false">
-    <rect width="40" height="40" rx="10" fill="#1E293B" stroke="rgba(255,255,255,.28)" />
-    <path d="M5 27 15 11l6 9 4-6 10 13Z" fill="#fff" />
-    <path d="M4 32c7-9 25-9 32 0" fill="none" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
-    <path d="M12 26.5v4M20 24.5v3.5M28 26.5v4" stroke="#DC2626" strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
-}
-
 function Brand() {
-  return <Link href="/" className="brand" aria-label="UNCON home"><BrandMark /><span className="brand-text"><span className="brand-name">UN<b>CON</b></span><span className="brand-sub">USA-Nepal Community Outreach Network</span></span></Link>
+  return <Link href="/" className="brand" aria-label="UNCON – USA-Nepal Community Outreach Network home"><Image src="/uncon-logo-nav.avif" alt="UNCON" width={183} height={78} priority className="brand-logo" sizes="(max-width: 620px) 110px, 140px" /></Link>
 }
 
 export function SiteHeader() {

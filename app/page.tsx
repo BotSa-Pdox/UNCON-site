@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Users } from 'lucide-react'
+import { ArrowRight, HandHeart, Users } from 'lucide-react'
 import { ChatLoader } from '@/components/chat-loader'
 import { PostCard } from '@/components/post-card'
 import { Reveal } from '@/components/reveal'
@@ -21,11 +21,12 @@ export default async function HomePage() {
   const [copy, posts, projects] = await Promise.all([getPageCopy('home'), getPublishedPosts(8), getPublishedProjects(3)])
   const story = posts.find((p) => p.category.toLowerCase() === 'stories')
   const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
-  return <PublicShell><main>
+  return <PublicShell><main id="main">
     <section className="hero"><div className="hero-media"><Image src="/uncon-image.avif" alt="" fill priority sizes="100vw" /></div>
       <div className="wrap"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p className="lead">{copy.intro}</p>
         <div className="hero-actions"><a className="btn btn-red" href={donateUrl} {...donateProps}>Donate</a><Link className="btn btn-glass" href="/contact?interest=member">Become a member</Link></div>
+        <ul className="hero-trust" aria-label="About UNCON"><li>Community-led</li><li>USA ↔ Nepal</li><li>Volunteer powered</li></ul>
         <p className="hero-sub"><a className="hero-link" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></p>
       </div></div></section>
 
@@ -44,9 +45,9 @@ export default async function HomePage() {
       {latest.length ? <Reveal><div className="grid">{latest.map((p) => <PostCard key={p.id} post={p} />)}</div></Reveal> : <div className="empty">New stories and events will appear here soon.</div>}</div></section>
 
     <section className="section"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Our work</p><h2>Projects we are proud of</h2></div><Link href="/projects" className="text-link">All projects →</Link></div>
-      {projects.length ? <div className="grid">{projects.map((p) => <Link key={p.id} href={`/projects/${p.slug}`} className="card"><div className="card-img">{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className={`tag ${projectStatus(p.status) === 'completed' ? 'tag-done' : ''}`}>{projectStatus(p.status) === 'completed' ? 'Completed' : 'Ongoing'}</span>{p.location && <span>{p.location}</span>}</div><h3>{p.title}</h3><p>{p.excerpt}</p><span className="card-more">View project →</span></div></Link>)}</div> : <div className="empty">Projects will be listed here soon.</div>}</div></section>
+      {projects.length ? <Reveal><div className="grid">{projects.map((p) => <Link key={p.id} href={`/projects/${p.slug}`} className="card"><div className="card-img">{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className={`tag ${projectStatus(p.status) === 'completed' ? 'tag-done' : ''}`}>{projectStatus(p.status) === 'completed' ? 'Completed' : 'Ongoing'}</span>{p.location && <span>{p.location}</span>}</div><h3>{p.title}</h3><p>{p.excerpt}</p><span className="card-more">View project →</span></div></Link>)}</div></Reveal> : <div className="empty">Projects will be listed here soon.</div>}</div></section>
 
-    <section className="cta-band"><div className="wrap"><h2>Create a long lasting impact with us</h2><p>Your donation can empower a sector of a needy and struggling community.</p><a className="btn btn-white" href={donateUrl} {...donateProps}>Donate now</a></div></section>
+    <section className="cta-band"><div className="wrap"><Reveal><div className="cta-inner"><span className="cta-icon"><HandHeart size={28} aria-hidden="true" /></span><div className="cta-copy"><h2>Create a long lasting impact with us</h2><p>Your donation can empower a sector of a needy and struggling community.</p></div><div className="cta-actions"><a className="btn btn-white" href={donateUrl} {...donateProps}>Donate now <ArrowRight size={16} aria-hidden="true" /></a><Link className="btn btn-ghost-light" href="/contact?interest=member">Become a member</Link></div></div></Reveal></div></section>
 
     <section className="section"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Be a part of our community</p><h2>Join us</h2></div></div>
       <Reveal><div className="join-grid"><div className="join-card"><h3>Become a member</h3><p>Join the UNCON network and help shape our work in Nepal and beyond.</p><Link href="/contact?interest=member" className="btn btn-blue">Join now</Link></div>
