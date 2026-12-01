@@ -1,7 +1,11 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Inter, Lora } from 'next/font/google'
 import { siteUrl } from '@/lib/site-url'
 import './globals.css'
+
+const lora = Lora({ subsets: ['latin'], variable: '--font-lora', display: 'swap' })
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -12,8 +16,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'UNCON', type: 'website' },
 }
 
-export const viewport: Viewport = { colorScheme: 'light', themeColor: '#0b3b8c', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { colorScheme: 'light', themeColor: '#1E293B', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+  return <html lang="en" className={`${lora.variable} ${inter.variable}`}><body>{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
 }
