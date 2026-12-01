@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Heart } from 'lucide-react'
+import { MobileNav } from '@/components/mobile-nav'
 import { NavLink } from '@/components/nav-link'
 import { NewsletterForm } from '@/components/newsletter-form'
 import { donateUrl } from '@/lib/site-url'
@@ -27,8 +28,7 @@ export function SiteHeader() {
       : <NavLink key={link.href} href={link.href}>{link.label}</NavLink>)}</nav>
     <div className="header-actions">
       <a className="btn btn-red btn-donate" href={donateUrl} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Heart size={16} fill="currentColor" aria-hidden="true" />Donate</a>
-      <details className="mobile-nav"><summary aria-label="Open menu"><span /><span /><span /></summary>
-        <nav aria-label="Mobile navigation">{[...links.flatMap((l) => l.sub ? [l, { href: '/team', label: 'Our Team' }] : [l]), { href: donateUrl, label: 'Donate' }].map((l) => <Link key={l.href + l.label} href={l.href}>{l.label}</Link>)}</nav></details>
+      <MobileNav links={links.flatMap((l) => l.sub ? [{ href: l.href, label: l.label }, { href: '/team', label: 'Our Team' }] : [{ href: l.href, label: l.label }])} />
     </div>
   </div></header>
 }
@@ -38,7 +38,7 @@ export function SiteFooter() {
     <div className="footer-grid">
       <div><Brand /><address>5407 Lowrie Road<br />Colleyville TX 76034<br />United States<br /><a href="mailto:info@usanepalnetwork.org">info@usanepalnetwork.org</a></address></div>
       <div><h3>Quick links</h3><div className="footer-links">{links.filter((l) => l.href !== '/').map((l) => <Link key={l.href} href={l.href}>{l.label}</Link>)}<Link href="/blog">News &amp; Events</Link></div></div>
-      <div><h3>Get involved</h3><div className="footer-links"><a href={donateUrl}>Donate</a><Link href="/contact?interest=member">Become a member</Link><Link href="/contact?interest=volunteer">Volunteer</Link><a href="https://www.facebook.com/OURUNCON/" target="_blank" rel="noopener noreferrer">Facebook</a></div></div>
+      <div><h3>Get involved</h3><div className="footer-links"><Link href="/contact?interest=member">Become a member</Link><Link href="/contact?interest=volunteer">Volunteer</Link><a href="https://www.facebook.com/OURUNCON/" target="_blank" rel="noopener noreferrer">Facebook</a></div></div>
       <div><h3>Stay connected</h3><p style={{ fontSize: 15, marginBottom: 12 }}>Get news about our projects and events.</p><NewsletterForm /></div>
     </div>
     <div className="footer-bottom"><span>© {new Date().getFullYear()} USA-NEPAL Community Outreach Network. All rights reserved.</span><Link href="/admin/login">Team sign in</Link></div>

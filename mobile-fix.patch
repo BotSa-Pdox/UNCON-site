@@ -23,7 +23,7 @@ index 7a84f06..82cc5b8 100644
 +  .adm-modal { padding: 0; align-items: end; } .adm-modal-card { width: 100%; max-height: 92svh; border-radius: 14px 14px 0 0; padding: 16px; } .adm-media-grid { grid-template-columns: repeat(3, 1fr); } .adm-library { grid-template-columns: repeat(2, 1fr); }
  }
 diff --git a/app/globals.css b/app/globals.css
-index edc6553..4d65913 100644
+index 6e59d6c..5264ae0 100644
 --- a/app/globals.css
 +++ b/app/globals.css
 @@ -53,12 +53,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
@@ -57,7 +57,7 @@ index edc6553..4d65913 100644
 +.menu-toggle { width: 44px; height: 44px; display: grid; place-content: center; gap: 5px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; cursor: pointer; }
 +.menu-toggle span { display: block; width: 20px; height: 2px; background: var(--blue-dark); transition: transform .15s, opacity .15s; }
 +.menu-toggle.is-open span:nth-child(1) { transform: translateY(7px) rotate(45deg); } .menu-toggle.is-open span:nth-child(2) { opacity: 0; } .menu-toggle.is-open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-+.mobile-menu { position: fixed; left: 0; right: 0; top: 72px; max-height: calc(100svh - 72px); overflow-y: auto; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 16px 30px rgba(8,42,102,.18); padding: 6px 20px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
++.mobile-menu { position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100svh - 90px); overflow-y: auto; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 16px 30px rgba(8,42,102,.18); padding: 6px 20px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 +.mobile-menu a { padding: 16px 4px; font-size: 17px; font-weight: 600; border-bottom: 1px solid var(--soft); min-height: 52px; } .mobile-menu a[aria-current="page"] { color: var(--red); }
 +.btn { min-height: 44px; } .brand { padding: 6px 0; }
 +.text-link, .card-more { display: inline-block; padding: 10px 0; } .card-more { padding: 8px 0 0; }
@@ -70,21 +70,38 @@ index edc6553..4d65913 100644
 +  .join-card, .form { padding: 22px; } .article { padding-top: 26px; } .article-meta { font-size: 14px; } .section-head { margin-bottom: 22px; } .welcome { gap: 28px; }
 +  .filters input[type=search] { flex-basis: 100%; min-height: 46px; } .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 6px; } .chip { flex: none; }
 +  .form input, .form select, .form textarea, .newsletter input { min-height: 46px; } .share strong { flex-basis: 100%; } .footer-bottom { flex-direction: column; gap: 6px; }
-+  .chat-widget { bottom: calc(12px + env(safe-area-inset-bottom)); } .chat-panel { height: min(560px, calc(100svh - 90px)); } .mobile-menu { top: 72px; }
++  .chat-widget { bottom: calc(12px + env(safe-area-inset-bottom)); } .chat-panel { height: min(560px, calc(100svh - 90px)); }
 +  .team-photo { width: 130px; height: 130px; } .facts { grid-template-columns: 1fr 1fr; } .photo-grid { grid-template-columns: 1fr 1fr; }
 +}
  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
  
  /* ---- warm redesign: logo, buttons, hero, collage, stats, reveal ---- */
-@@ -244,3 +260,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
-   .collage-a { height: 240px; } .collage-b { height: 200px; }
-   .stat { padding: 20px 8px; } .stat span { font-size: 11px; letter-spacing: .03em; }
- }
+@@ -264,13 +280,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
+ .site-header .nav-link:hover::after, .site-header .nav-link[aria-current="page"]::after { transform: scaleX(1); }
+ .nav-sub { box-shadow: var(--shadow-md); animation: dropIn .2s var(--ease); }
+ @keyframes dropIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+-.mobile-nav summary { border-color: rgba(255,255,255,.3); }
+-.mobile-nav summary span { background: #fff; transition: transform .2s, opacity .2s; }
+-.mobile-nav[open] summary span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+-.mobile-nav[open] summary span:nth-child(2) { opacity: 0; }
+-.mobile-nav[open] summary span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+-.mobile-nav nav { animation: dropIn .2s var(--ease); box-shadow: var(--shadow-md); }
+-.mobile-nav nav a:hover { background: var(--soft); color: var(--red); }
++/* phone menu button on the dark header */
++.menu-toggle { background: transparent; border-color: rgba(255,255,255,.3); } .menu-toggle span { background: #fff; }
++.mobile-menu { animation: dropIn .2s var(--ease); } .mobile-menu a:hover { color: var(--red); }
+ .site-footer .brand-logo { height: 56px; }
+ 
+ /* hero */
+@@ -340,3 +352,6 @@ button, input, textarea, select { font: inherit; color: inherit; }
+ @media (max-width: 960px) { .cta-band { text-align: center; } .cta-inner { justify-content: center; text-align: center; } .cta-actions { justify-content: center; } }
+ @media (max-width: 620px) { .brand-logo { height: 42px; } .site-footer .brand-logo { height: 48px; } .hero-actions .btn { flex: 1 1 100%; } .join-card { padding: 26px; } }
+ @media (hover: none) { .card:hover, .join-card:hover, .gallery-item:hover, .partner:hover { transform: none; } }
 +
 +/* larger touch targets for remaining text links */
 +.site-footer a, .hero-link, .contact-info a { display: inline-block; padding: 10px 0; }
 diff --git a/app/layout.tsx b/app/layout.tsx
-index 0c71334..9f3b350 100644
+index 8e60669..2f1b764 100644
 --- a/app/layout.tsx
 +++ b/app/layout.tsx
 @@ -16,7 +16,7 @@ export const metadata: Metadata = {
@@ -95,7 +112,7 @@ index 0c71334..9f3b350 100644
 +export const viewport: Viewport = { colorScheme: 'light', themeColor: '#1E293B', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
  
  export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-   return <html lang="en" className={`${lora.variable} ${inter.variable}`}><body>{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
+   return <html lang="en" className={`${lora.variable} ${inter.variable}`}><body><a href="#main" className="skip-link">Skip to content</a>{children}{process.env.NODE_ENV === 'production' && <Analytics />}</body></html>
 diff --git a/components/mobile-nav.tsx b/components/mobile-nav.tsx
 new file mode 100644
 index 0000000..a75ff1f
@@ -127,17 +144,18 @@ index 0000000..a75ff1f
 +  </div>
 +}
 diff --git a/components/site-shell.tsx b/components/site-shell.tsx
-index eb094dc..576db61 100644
+index cea71f3..2815344 100644
 --- a/components/site-shell.tsx
 +++ b/components/site-shell.tsx
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,7 @@
+ import Image from 'next/image'
  import Link from 'next/link'
  import { Heart } from 'lucide-react'
 +import { MobileNav } from '@/components/mobile-nav'
  import { NavLink } from '@/components/nav-link'
  import { NewsletterForm } from '@/components/newsletter-form'
  import { donateUrl } from '@/lib/site-url'
-@@ -36,8 +37,7 @@ export function SiteHeader() {
+@@ -27,8 +28,7 @@ export function SiteHeader() {
        : <NavLink key={link.href} href={link.href}>{link.label}</NavLink>)}</nav>
      <div className="header-actions">
        <a className="btn btn-red btn-donate" href={donateUrl} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}><Heart size={16} fill="currentColor" aria-hidden="true" />Donate</a>
