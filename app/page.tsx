@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { HandHeart, Users } from 'lucide-react'
+import { GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
 import { ChatLoader } from '@/components/chat-loader'
 import { PostCard } from '@/components/post-card'
 import { Reveal } from '@/components/reveal'
@@ -12,6 +12,11 @@ import { getPageCopy, getPublishedPosts, getPublishedProjects, projectStatus } f
 // Cached for speed; saving in the admin panel refreshes it immediately.
 export const revalidate = 60
 
+const focusAreas = [
+  { icon: Utensils, title: 'Hunger & poverty relief', text: 'Working with local partners so families facing hardship have food and a path to stability.' },
+  { icon: HeartPulse, title: 'Health care support', text: 'Backing health care activities that reach underprivileged people in Nepal and beyond.' },
+  { icon: GraduationCap, title: 'Education & youth', text: 'Helping students and young people learn, grow and lead change in their own communities.' },
+]
 const partners = ['Shreejana Development Centre', 'Child Development Society', 'National Youth Council', 'Lions Club of Narayangarh Diyalo', 'Aama Foundation']
 // TODO: replace with your verified figures before launch. These are placeholders, not real data.
 const impactStats = [{ value: '1,200+', label: 'Students Supported' }, { value: '40+', label: 'Local Projects' }]
@@ -39,6 +44,9 @@ export default async function HomePage() {
     </div>
     <Reveal className="stats-bar"><>{impactStats.map((stat) => <div className="stat" key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}</></Reveal>
     </div></section>
+
+    <section className="section focus"><div className="wrap"><div className="section-head" style={{ justifyContent: 'center', textAlign: 'center' }}><div><p className="eyebrow">What we do</p><h2>Where we focus our work</h2></div></div>
+      <Reveal><div className="focus-grid">{focusAreas.map(({ icon: Icon, title, text }) => <div className="focus-card" key={title}><span className="focus-icon"><Icon size={26} aria-hidden="true" /></span><h3>{title}</h3><p>{text}</p></div>)}</div></Reveal></div></section>
 
     <section className="section section-soft"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Latest events</p><h2>News &amp; events</h2></div><Link href="/blog" className="text-link">All news &amp; events →</Link></div>
       {latest.length ? <Reveal><div className="grid">{latest.map((p) => <PostCard key={p.id} post={p} />)}</div></Reveal> : <div className="empty">New stories and events will appear here soon.</div>}</div></section>
