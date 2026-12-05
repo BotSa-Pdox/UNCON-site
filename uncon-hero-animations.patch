@@ -1,0 +1,66 @@
+diff --git a/app/globals.css b/app/globals.css
+index 76707b8..4f49d35 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -457,3 +457,34 @@ h2 { letter-spacing: -.015em; }
+ .hero-arcs { opacity: .5; }
+ @media (max-width: 860px) { .hero-badge { left: 0; bottom: -20px; } .hero-dots { display: none; } }
+ @media (prefers-reduced-motion: reduce) { .hero-badge { animation: none; } }
++
++/* ---- vector animations ---- */
++.hero-split { position: relative; overflow: hidden; }
++.hero-split .hero-inner { animation: none; }
++.hero-split .hero-inner > :not(h1) { animation: heroIn .8s var(--ease) both; }
++.hero-split .hero-inner > .eyebrow { animation-delay: .05s; } .hero-split .hero-inner > .lead { animation-delay: .55s; }
++.hero-split .hero-inner > .hero-actions { animation-delay: .7s; } .hero-split .hero-inner > .hero-trust { animation-delay: .85s; } .hero-split .hero-inner > .hero-sub { animation-delay: 1s; }
++.hero-split h1 .word { display: inline-block; animation: wordUp .7s var(--ease) both; animation-delay: calc(.15s + var(--i) * .1s); }
++@keyframes wordUp { from { opacity: 0; transform: translateY(.6em) rotate(2deg); } to { opacity: 1; transform: none; } }
++.hero-rays { position: absolute; top: -16%; left: -14%; width: 106%; stroke: #F5B82E; stroke-width: 1.6; stroke-linecap: round; opacity: .55; animation: spin 70s linear infinite; pointer-events: none; }
++@keyframes spin { to { transform: rotate(360deg); } }
++.hero-sun { animation: sunIn 1s var(--ease) both; }
++.hero-sun::after { animation: ringPulse 3.2s ease-out infinite; }
++@keyframes sunIn { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes ringPulse { 0% { transform: scale(.96); opacity: .6; } 100% { transform: scale(1.14); opacity: 0; } }
++.hero-photo { animation: photoIn 1s .2s var(--ease) both, bob 7s 1.2s ease-in-out infinite alternate; }
++@keyframes photoIn { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes bob { to { transform: translateY(-10px); } }
++.hero-arcs path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.4s .5s ease-out forwards; }
++.hero-arcs path:nth-of-type(2) { animation-delay: .8s; }
++@keyframes draw { to { stroke-dashoffset: 0; } }
++.hero-arcs .orbit-dot { fill: #F5B82E; stroke: none; }
++.spark { position: absolute; width: 22px; fill: #F5B82E; opacity: 0; animation: twinkle 3.6s ease-in-out infinite; pointer-events: none; }
++@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
++.hero-wave { position: absolute; left: 0; right: 0; bottom: -1px; height: 56px; overflow: hidden; line-height: 0; pointer-events: none; }
++.hero-wave svg { width: 200%; height: 100%; display: block; animation: waveX 18s linear infinite; }
++.hero-wave .w1 { fill: #fff; } .hero-wave .w2 { fill: #FDEBC8; opacity: .6; }
++.hero-wave svg { animation-name: waveX; } @keyframes waveX { to { transform: translateX(-50%); } }
++.focus-icon svg { transition: transform .5s var(--ease); } .focus-card:hover .focus-icon svg { transform: rotate(-12deg) scale(1.15); }
++@media (max-width: 860px) { .hero-rays { top: -10%; left: -8%; width: 96%; } .hero-wave { height: 36px; } }
++@media (prefers-reduced-motion: reduce) { .orbit-dot, .spark { display: none; } .hero-arcs path { stroke-dashoffset: 0; } }
+diff --git a/app/page.tsx b/app/page.tsx
+index 443d3d2..b95bac6 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -30,16 +30,18 @@ export default async function HomePage() {
+   return <PublicShell><main id="main">
+     <section className="hero hero-split">
+       <div className="wrap hero-grid"><div className="hero-inner">
+-        <p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p className="lead">{copy.intro}</p>
++        <p className="eyebrow">{copy.eyebrow}</p><h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1><p className="lead">{copy.intro}</p>
+         <div className="hero-actions"><Link className="btn btn-glass" href="/contact?interest=member">Become a member <ArrowRight size={18} aria-hidden="true" /></Link></div>
+         <ul className="hero-trust" aria-label="About UNCON"><li>Community-led</li><li>USA ↔ Nepal</li><li>Volunteer powered</li></ul>
+         <p className="hero-sub"><a className="hero-link" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></p>
+       </div>
+-      <div className="hero-art"><span className="hero-sun" aria-hidden="true" /><span className="hero-dots" aria-hidden="true" />
+-        <svg className="hero-arcs" viewBox="0 0 300 160" fill="none" aria-hidden="true"><path d="M0 150C90 120 200 70 300 20" /><path d="M20 158C110 128 210 90 300 50" /></svg>
++      <div className="hero-art"><svg className="hero-rays" viewBox="-100 -100 200 200" aria-hidden="true">{Array.from({ length: 24 }).map((_, i) => <line key={i} x1="0" y1="-62" x2="0" y2={i % 2 ? -76 : -90} transform={`rotate(${i * 15})`} />)}</svg><span className="hero-sun" aria-hidden="true" />
++        {[['8%', '58%', 0], ['90%', '70%', .8], ['52%', '-4%', 1.6], ['-2%', '22%', 2.4]].map(([l, t, d], i) => <svg key={i} className="spark" viewBox="-10 -10 20 20" aria-hidden="true" style={{ left: l as string, top: t as string, animationDelay: `${d}s` }}><path d="M0 -9C1 -3 3 -1 9 0C3 1 1 3 0 9C-1 3 -3 1 -9 0C-3 -1 -1 -3 0 -9Z" /></svg>)}<span className="hero-dots" aria-hidden="true" />
++        <svg className="hero-arcs" viewBox="0 0 300 160" fill="none" aria-hidden="true"><path pathLength="1" d="M0 150C90 120 200 70 300 20" /><path pathLength="1" d="M20 158C110 128 210 90 300 50" /><circle className="orbit-dot" r="4"><animateMotion dur="6s" repeatCount="indefinite" path="M0 150C90 120 200 70 300 20" /></circle></svg>
+         <div className="hero-photo"><Image src="/uncon-image.png" alt="Smiling students at a UNCON-supported school" fill priority sizes="(max-width: 860px) 80vw, 520px" /></div>
+         <div className="hero-badge"><span className="hero-badge-icon"><Users size={18} aria-hidden="true" /></span><span><strong>100% community-led</strong><small>USA ↔ Nepal volunteers</small></span></div></div>
+-      </div></section>
++      </div>
++      <div className="hero-wave" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path className="w1" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V80H0Z" /><path className="w2" d="M0 55C150 25 300 25 450 55S750 85 900 55 1200 25 1350 55 1650 85 1800 55 2100 25 2250 55 2550 85 2700 55 2850 40 2880 55V80H0Z" /></svg></div></section>
+ 
+     <section className="section"><div className="wrap"><div className="welcome"><Reveal className="welcome-copy"><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></Reveal>
+       {story ? <Reveal delay={120}><Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt={story.title} loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link></Reveal>
