@@ -8,6 +8,7 @@ const nav = [
   { href: '/admin', label: 'Dashboard', exact: true },
   { href: '/admin/posts', label: 'Blog posts' },
   { href: '/admin/projects', label: 'Projects' },
+  { href: '/admin/proposals', label: 'Project proposals' },
   { href: '/admin/media', label: 'Media library' },
   { href: '/admin/gallery', label: 'Gallery' },
   { href: '/admin/communities', label: 'Communities' },

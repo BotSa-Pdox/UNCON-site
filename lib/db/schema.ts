@@ -133,3 +133,11 @@ export const media = pgTable('media', {
   id: text('id').primaryKey(), filename: text('filename').notNull(), mime: text('mime').notNull(), size: integer('size').notNull(),
   data: bytea('data').notNull(), alt: text('alt').notNull().default(''), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const projectProposals = pgTable('project_proposals', {
+  id: text('id').primaryKey(), name: text('name').notNull(), email: text('email').notNull(), phone: text('phone').notNull().default(''),
+  organization: text('organization').notNull().default(''), location: text('location').notNull().default(''), title: text('title').notNull(),
+  category: text('category').notNull().default('Other'), summary: text('summary').notNull(), description: text('description').notNull(),
+  beneficiaries: text('beneficiaries').notNull().default(''), budget: text('budget').notNull().default(''), timeline: text('timeline').notNull().default(''),
+  status: text('status').notNull().default('new'), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})

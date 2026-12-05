@@ -1,23 +1,25 @@
 import Link from 'next/link'
 import { count, desc, eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { contactSubmissions, media, posts, projects } from '@/lib/db/schema'
+import { contactSubmissions, media, posts, projectProposals, projects } from '@/lib/db/schema'
 import { formatDate } from '@/lib/format'
 
 export const metadata = { title: 'Dashboard' }
 
 export default async function DashboardPage() {
-  const [[postStats], [projectStats], [mediaStats], [inbox], recent] = await Promise.all([
+  const [[postStats], [projectStats], [mediaStats], [inbox], recent, [proposalStats]] = await Promise.all([
     db.select({ published: sql<number>`count(*) filter (where ${posts.status} = 'published')::int`, drafts: sql<number>`count(*) filter (where ${posts.status} <> 'published')::int` }).from(posts),
     db.select({ published: sql<number>`count(*) filter (where ${projects.published})::int`, drafts: sql<number>`count(*) filter (where not ${projects.published})::int` }).from(projects),
     db.select({ total: count() }).from(media),
     db.select({ total: count() }).from(contactSubmissions).where(eq(contactSubmissions.status, 'new')),
     db.select({ id: posts.id, title: posts.title, status: posts.status, updatedAt: posts.updatedAt }).from(posts).orderBy(desc(posts.updatedAt)).limit(5),
+    db.select({ total: count() }).from(projectProposals).where(eq(projectProposals.status, 'new')),
   ])
   const cards = [
     { href: '/admin/posts', label: 'Blog posts', value: postStats.published, sub: `${postStats.drafts} draft${postStats.drafts === 1 ? '' : 's'}` },
     { href: '/admin/projects', label: 'Projects', value: projectStats.published, sub: `${projectStats.drafts} draft${projectStats.drafts === 1 ? '' : 's'}` },
     { href: '/admin/media', label: 'Images', value: mediaStats.total, sub: 'in the media library' },
+    { href: '/admin/proposals', label: 'New proposals', value: proposalStats.total, sub: 'waiting for review' },
     { href: '/admin/chatbot', label: 'New messages', value: inbox.total, sub: 'from the contact form' },
   ]
   return <div>

@@ -12,6 +12,7 @@ const links = [
   { href: '/projects', label: 'Projects' },
   { href: '/communities', label: 'Communities' },
   { href: '/gallery', label: 'Gallery' },
+  { href: '/propose', label: 'Submit Proposal' },
   { href: '/contact', label: 'Contact Us' },
 ]
 const external = /^https?:/.test(donateUrl)

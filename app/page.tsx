@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
+import { HeroParallax } from '@/components/hero-parallax'
 import { Wind } from '@/components/wind'
 import { CountUp } from '@/components/count-up'
 import { ChatLoader } from '@/components/chat-loader'
@@ -30,7 +31,7 @@ export default async function HomePage() {
   const story = posts.find((p) => p.category.toLowerCase() === 'stories')
   const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
   return <PublicShell><main id="main">
-    <section className="hero hero-split"><Wind particles />
+    <section className="hero hero-split"><Wind particles /><HeroParallax />
       <div className="wrap hero-grid"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p><h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1><p className="lead">{copy.intro}</p>
         <div className="hero-actions"><Link className="btn btn-glass" href="/contact?interest=member">Become a member <ArrowRight size={18} aria-hidden="true" /></Link></div>
@@ -43,7 +44,7 @@ export default async function HomePage() {
         <div className="hero-photo"><Image src="/uncon-image.png" alt="Smiling students at a UNCON-supported school" fill priority sizes="(max-width: 860px) 80vw, 520px" /></div>
         <div className="hero-badge"><span className="hero-badge-icon"><Users size={18} aria-hidden="true" /></span><span><strong>100% community-led</strong><small>USA ↔ Nepal volunteers</small></span></div></div>
       </div>
-      <div className="hero-wave" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path className="w1" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V80H0Z" /><path className="w2" d="M0 55C150 25 300 25 450 55S750 85 900 55 1200 25 1350 55 1650 85 1800 55 2100 25 2250 55 2550 85 2700 55 2850 40 2880 55V80H0Z" /></svg></div></section>
+      <div className="hero-wave" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="none"><path className="w1" d="M0 40C120 10 240 10 360 40S600 70 720 40 960 10 1080 40 1320 70 1440 40 1680 10 1800 40 2040 70 2160 40 2400 10 2520 40 2760 70 2880 40V80H0Z" /><path className="w3" d="M0 55C150 25 300 25 450 55S750 85 900 55 1200 25 1350 55 1650 85 1800 55 2100 25 2250 55 2550 85 2700 55 2850 40 2880 55V80H0Z" /><path className="w2" d="M0 55C150 25 300 25 450 55S750 85 900 55 1200 25 1350 55 1650 85 1800 55 2100 25 2250 55 2550 85 2700 55 2850 40 2880 55V80H0Z" /></svg></div></section>
 
     <section className="section"><div className="wrap"><div className="welcome"><Reveal className="welcome-copy"><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></Reveal>
       {story ? <Reveal delay={120}><Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt={story.title} loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link></Reveal>

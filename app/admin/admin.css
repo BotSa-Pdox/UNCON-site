@@ -76,3 +76,13 @@ textarea.adm-input { resize: vertical; line-height: 1.55; }
   .rich-toolbar { position: static; flex-wrap: nowrap; overflow-x: auto; } .rich-btn { flex: none; width: 42px; height: 42px; } .rich-body { min-height: 280px; padding: 14px; font-size: 16px; }
   .adm-modal { padding: 0; align-items: end; } .adm-modal-card { width: 100%; max-height: 92svh; border-radius: 14px 14px 0 0; padding: 16px; } .adm-media-grid { grid-template-columns: repeat(3, 1fr); } .adm-library { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* project proposals */
+.prop-item { border-bottom: 1px solid var(--line); } .prop-item:last-child { border-bottom: 0; }
+.prop-item summary { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; cursor: pointer; list-style: none; } .prop-item summary::-webkit-details-marker { display: none; }
+.prop-item summary:hover { background: #f6f8fc; } .prop-title { flex: 1 1 260px; font-weight: 700; color: var(--blue-dark); }
+.prop-body { padding: 4px 20px 22px; } .prop-body h3 { margin: 18px 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.prop-summary { font-weight: 600; margin: 0; } .prop-text { white-space: pre-wrap; margin: 0; line-height: 1.7; }
+.prop-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 20px 0; } .prop-fact dt { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; } .prop-fact dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.prop-actions { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; } .prop-actions label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13px; }
+.adm-error { color: var(--red-dark); font-weight: 600; }
