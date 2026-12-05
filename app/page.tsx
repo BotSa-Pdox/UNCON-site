@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
+import { ArrowRight, GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
 import { ChatLoader } from '@/components/chat-loader'
 import { PostCard } from '@/components/post-card'
 import { Reveal } from '@/components/reveal'
@@ -28,19 +28,23 @@ export default async function HomePage() {
   const story = posts.find((p) => p.category.toLowerCase() === 'stories')
   const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
   return <PublicShell><main id="main">
-    <section className="hero"><div className="hero-media"><Image src="/uncon-image.avif" alt="" fill priority sizes="100vw" /></div>
-      <div className="wrap"><div className="hero-inner">
+    <section className="hero hero-split"><div className="hero-glow" aria-hidden="true" />
+      <div className="wrap hero-grid"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p className="lead">{copy.intro}</p>
-        <div className="hero-actions"><Link className="btn btn-glass" href="/contact?interest=member">Become a member</Link></div>
+        <div className="hero-actions"><Link className="btn btn-glass" href="/contact?interest=member">Become a member <ArrowRight size={18} aria-hidden="true" /></Link></div>
         <ul className="hero-trust" aria-label="About UNCON"><li>Community-led</li><li>USA ↔ Nepal</li><li>Volunteer powered</li></ul>
         <p className="hero-sub"><a className="hero-link" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></p>
-      </div></div></section>
+      </div>
+      <div className="hero-art"><span className="hero-sun" aria-hidden="true" />
+        <svg className="hero-arcs" viewBox="0 0 300 160" fill="none" aria-hidden="true"><path d="M0 150C90 120 200 70 300 20" /><path d="M20 158C110 128 210 90 300 50" /></svg>
+        <div className="hero-photo"><Image src="/uncon-image.png" alt="Smiling students at a UNCON-supported school" fill priority sizes="(max-width: 860px) 80vw, 520px" /></div></div>
+      </div></section>
 
     <section className="section"><div className="wrap"><div className="welcome"><Reveal className="welcome-copy"><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></Reveal>
       {story ? <Reveal delay={120}><Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt={story.title} loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link></Reveal>
         : <Reveal delay={120}><div className="collage" aria-hidden="true">
-            <img className="collage-a" src={projects[0]?.imageUrl || '/uncon-image.avif'} style={projects[0]?.imageUrl ? undefined : { objectPosition: '78% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
-            <img className="collage-b" src={projects[1]?.imageUrl || latest[0]?.featuredImage || '/uncon-image.avif'} style={projects[1]?.imageUrl || latest[0]?.featuredImage ? undefined : { objectPosition: '18% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
+            <img className="collage-a" src={projects[0]?.imageUrl || '/uncon-image.png'} style={projects[0]?.imageUrl ? undefined : { objectPosition: '78% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
+            <img className="collage-b" src={projects[1]?.imageUrl || latest[0]?.featuredImage || '/uncon-image.png'} style={projects[1]?.imageUrl || latest[0]?.featuredImage ? undefined : { objectPosition: '18% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
             <div className="impact-badge"><span className="impact-badge-icon"><Users size={20} /></span><span><strong>100%</strong><small>Community-Led</small></span></div>
           </div></Reveal>}
     </div>
