@@ -9,6 +9,7 @@ const nav = [
   { href: '/admin/posts', label: 'Blog posts' },
   { href: '/admin/projects', label: 'Projects' },
   { href: '/admin/proposals', label: 'Project proposals' },
+  { href: '/admin/ai-advisor', label: 'AI project advisor' },
   { href: '/admin/media', label: 'Media library' },
   { href: '/admin/gallery', label: 'Gallery' },
   { href: '/admin/communities', label: 'Communities' },

@@ -141,3 +141,9 @@ export const projectProposals = pgTable('project_proposals', {
   beneficiaries: text('beneficiaries').notNull().default(''), budget: text('budget').notNull().default(''), timeline: text('timeline').notNull().default(''),
   status: text('status').notNull().default('new'), createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 })
+
+export const aiRecommendations = pgTable('ai_recommendations', {
+  id: text('id').primaryKey(), model: text('model').notNull().default(''), report: jsonb('report').$type<Record<string, unknown>>().notNull().default({}),
+  sources: jsonb('sources').$type<{ title: string; url: string }[]>().notNull().default([]), inputCounts: jsonb('input_counts').$type<Record<string, number>>().notNull().default({}),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
