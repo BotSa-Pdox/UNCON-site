@@ -13,7 +13,9 @@ const pageTitles: Record<string, string> = { about: 'About Us', communities: 'Co
 export function generateStaticParams() { return pages.map((slug) => ({ slug })) }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  return { title: pageTitles[slug] || 'UNCON', description: pageDefaults[slug]?.intro }
+  const title = pageTitles[slug] || 'UNCON'
+  const description = pageDefaults[slug]?.intro || 'UNCON, the USA-Nepal Community Outreach Network.'
+  return { title, description, alternates: { canonical: `/${slug}` }, openGraph: { title: `${title} | UNCON`, description, url: `/${slug}` } }
 }
 
 function VideoBlock({ url, title }: { url?: string; title: string }) {

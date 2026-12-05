@@ -38,7 +38,7 @@ export default async function PostPage({ params }: Props) {
       <p className="crumbs"><Link href="/blog">News &amp; Events</Link> / <span>{post.category}</span></p>
       <h1 className="article-title">{post.title}</h1>
       <div className="article-meta"><span>By {post.author}</span><span>{formatDate(post.publishedAt)}</span><span>{readingMinutes(post.content)} min read</span></div>
-      {post.featuredImage && <img className="article-hero" src={post.featuredImage} alt="" width={1200} height={675} decoding="async" fetchPriority="high" />}
+      {post.featuredImage && <img className="article-hero" src={post.featuredImage} alt={post.title} width={1200} height={675} decoding="async" fetchPriority="high" />}
       <div className="prose" dangerouslySetInnerHTML={{ __html: post.content }} />
       {post.tags.length > 0 && <div className="tags">{post.tags.map((t) => <span className="tag" key={t}>#{t}</span>)}</div>}
       <ShareButtons url={url} title={post.title} />

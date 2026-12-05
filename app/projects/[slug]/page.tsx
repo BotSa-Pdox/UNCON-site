@@ -27,7 +27,9 @@ export default async function ProjectPage({ params }: Props) {
   const related = await getPostsBySlugs(project.relatedPosts)
   const completed = projectStatus(project.status) === 'completed'
   const paragraphs = project.description.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+  const jsonLd = { '@context': 'https://schema.org', '@type': 'WebPage', name: project.title, description: project.excerpt, url: `${siteUrl()}/projects/${project.slug}`, isPartOf: { '@id': `${siteUrl()}/#website` }, publisher: { '@id': `${siteUrl()}/#organization` }, breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Projects', item: `${siteUrl()}/projects` }, { '@type': 'ListItem', position: 2, name: project.title }] }, ...(project.imageUrl ? { primaryImageOfPage: project.imageUrl.startsWith('/') ? `${siteUrl()}${project.imageUrl}` : project.imageUrl } : {}) }
   return <PublicShell><main>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <article className="article">
       <p className="crumbs"><Link href="/projects">Projects</Link> / <span>{project.title}</span></p>
       <h1 className="article-title">{project.title}</h1>
@@ -36,7 +38,7 @@ export default async function ProjectPage({ params }: Props) {
         {project.location && <div><dt>Location</dt><dd>{project.location}</dd></div>}
         {project.duration && <div><dt>Duration</dt><dd>{project.duration}</dd></div>}
       </dl>
-      {project.imageUrl && <img className="article-hero" src={project.imageUrl} alt="" width={1200} height={675} decoding="async" fetchPriority="high" />}
+      {project.imageUrl && <img className="article-hero" src={project.imageUrl} alt={project.title} width={1200} height={675} decoding="async" fetchPriority="high" />}
       <div className="prose">{paragraphs.map((p, i) => <p key={i}>{p}</p>)}</div>
       {project.objectives.length > 0 && <div className="detail-block" style={{ marginTop: 32 }}><h2>Objectives</h2><ul>{project.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul></div>}
       {project.activities.length > 0 && <div className="detail-block"><h2>Activities</h2><ul>{project.activities.map((a, i) => <li key={i}>{a}</li>)}</ul></div>}

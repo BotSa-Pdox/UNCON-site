@@ -4,7 +4,7 @@ import { PublicShell } from '@/components/site-shell'
 import { getPublishedProjects, projectStatus } from '@/lib/site-data'
 
 export const revalidate = 60
-export const metadata = { title: 'Projects', description: 'Projects and programs run by UNCON with communities in Nepal.' }
+export const metadata = { title: 'Projects', description: 'Projects and programs run by UNCON with communities in Nepal.', alternates: { canonical: '/projects' }, openGraph: { title: 'Projects | UNCON', description: 'Projects and programs run by UNCON with communities in Nepal.', url: '/projects' } }
 
 export default async function ProjectsPage() {
   const projects = await getPublishedProjects()

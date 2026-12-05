@@ -5,7 +5,7 @@ import { PublicShell } from '@/components/site-shell'
 import { getPublishedPosts } from '@/lib/site-data'
 
 export const revalidate = 60
-export const metadata = { title: 'News & Events', description: 'News, stories and events from UNCON.' }
+export const metadata = { title: 'News & Events', description: 'News, stories and events from UNCON.', alternates: { canonical: '/blog' }, openGraph: { title: 'News & Events | UNCON', description: 'News, stories and events from UNCON.', url: '/blog' } }
 
 export default async function BlogPage() {
   const posts = await getPublishedPosts(120)

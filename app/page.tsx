@@ -9,6 +9,8 @@ import { formatDate } from '@/lib/format'
 import { volunteerUrl } from '@/lib/site-url'
 import { getPageCopy, getPublishedPosts, getPublishedProjects, projectStatus } from '@/lib/site-data'
 
+export const metadata = { alternates: { canonical: '/' } }
+
 // Cached for speed; saving in the admin panel refreshes it immediately.
 export const revalidate = 60
 
@@ -34,8 +36,8 @@ export default async function HomePage() {
         <p className="hero-sub"><a className="hero-link" href={volunteerUrl} target="_blank" rel="noopener noreferrer">PVSA volunteer</a></p>
       </div></div></section>
 
-    <section className="section"><div className="wrap"><div className="welcome"><Reveal><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></Reveal>
-      {story ? <Reveal delay={120}><Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link></Reveal>
+    <section className="section"><div className="wrap"><div className="welcome"><Reveal className="welcome-copy"><p className="eyebrow">Welcome to UNCON</p><h2>Working with communities, side by side.</h2><p>{copy.body}</p><Link href="/about" className="text-link">Learn more about us →</Link></Reveal>
+      {story ? <Reveal delay={120}><Link href={`/blog/${story.slug}`} className="card"><div className="card-img">{story.featuredImage ? <img src={story.featuredImage} alt={story.title} loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className="tag tag-live">Stories with impact</span><span>{formatDate(story.publishedAt)}</span></div><h3>{story.title}</h3><p>{story.excerpt}</p><span className="card-more">Read the story →</span></div></Link></Reveal>
         : <Reveal delay={120}><div className="collage" aria-hidden="true">
             <img className="collage-a" src={projects[0]?.imageUrl || '/uncon-image.avif'} style={projects[0]?.imageUrl ? undefined : { objectPosition: '78% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
             <img className="collage-b" src={projects[1]?.imageUrl || latest[0]?.featuredImage || '/uncon-image.avif'} style={projects[1]?.imageUrl || latest[0]?.featuredImage ? undefined : { objectPosition: '18% 50%' }} alt="" loading="lazy" decoding="async" width={640} height={400} />
@@ -52,7 +54,7 @@ export default async function HomePage() {
       {latest.length ? <Reveal><div className="grid">{latest.map((p) => <PostCard key={p.id} post={p} />)}</div></Reveal> : <div className="empty">New stories and events will appear here soon.</div>}</div></section>
 
     <section className="section"><div className="wrap"><div className="section-head"><div><p className="eyebrow">Our work</p><h2>Projects we are proud of</h2></div><Link href="/projects" className="text-link">All projects →</Link></div>
-      {projects.length ? <Reveal><div className="grid">{projects.map((p) => <Link key={p.id} href={`/projects/${p.slug}`} className="card"><div className="card-img">{p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className={`tag ${projectStatus(p.status) === 'completed' ? 'tag-done' : ''}`}>{projectStatus(p.status) === 'completed' ? 'Completed' : 'Ongoing'}</span>{p.location && <span>{p.location}</span>}</div><h3>{p.title}</h3><p>{p.excerpt}</p><span className="card-more">View project →</span></div></Link>)}</div></Reveal> : <div className="empty">Projects will be listed here soon.</div>}</div></section>
+      {projects.length ? <Reveal><div className="grid">{projects.map((p) => <Link key={p.id} href={`/projects/${p.slug}`} className="card"><div className="card-img">{p.imageUrl ? <img src={p.imageUrl} alt={p.title} loading="lazy" decoding="async" width={640} height={400} /> : <div className="card-img-empty" style={{ height: '100%' }}>UNCON</div>}</div><div className="card-body"><div className="card-meta"><span className={`tag ${projectStatus(p.status) === 'completed' ? 'tag-done' : ''}`}>{projectStatus(p.status) === 'completed' ? 'Completed' : 'Ongoing'}</span>{p.location && <span>{p.location}</span>}</div><h3>{p.title}</h3><p>{p.excerpt}</p><span className="card-more">View project →</span></div></Link>)}</div></Reveal> : <div className="empty">Projects will be listed here soon.</div>}</div></section>
 
     <section className="cta-band"><div className="wrap"><Reveal><div className="cta-inner"><span className="cta-icon"><HandHeart size={28} aria-hidden="true" /></span><div className="cta-copy"><h2>Create a long lasting impact with us</h2><p>Your donation can empower a sector of a needy and struggling community.</p></div><div className="cta-actions"><Link className="btn btn-ghost-light" href="/contact?interest=member">Become a member</Link></div></div></Reveal></div></section>
 
