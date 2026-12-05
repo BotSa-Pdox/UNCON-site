@@ -1,0 +1,52 @@
+diff --git a/lib/ai-advisor.ts b/lib/ai-advisor.ts
+index 1db826e..8cac231 100644
+--- a/lib/ai-advisor.ts
++++ b/lib/ai-advisor.ts
+@@ -30,6 +30,9 @@ const fallbackModel = process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lit
+ /** Unwraps AI SDK retry errors to the underlying API error. */
+ const rootError = (e: any) => e?.lastError ?? e
+ const isQuotaError = (e: any) => { const r = rootError(e); return r?.statusCode === 429 || /quota|RESOURCE_EXHAUSTED/i.test(String(r?.message ?? '')) }
++/** Key rejected, free tier unavailable for the project, or billing not set up: retrying can never work. */
++const isAuthError = (e: any) => { const r = rootError(e); return [400, 401, 403].includes(r?.statusCode) && /api key|billing|free tier|permission|PERMISSION_DENIED|not available/i.test(String(r?.message ?? '')) || r?.statusCode === 401 || r?.statusCode === 403 }
++const AUTH_MESSAGE = 'The AI advisor cannot use this Gemini API key. Google says the free tier is not available for its project, so enable billing for that project (https://aistudio.google.com/billing) or use a key from a project with access, then try again.'
+ /** One short line instead of dumping the whole error object (with headers and bodies) to the console. */
+ const describeError = (e: any) => { const r = rootError(e); return `${r?.statusCode ?? ''} ${String(r?.message ?? e).split(' For more information')[0]}`.trim() }
+ 
+@@ -62,18 +65,18 @@ async function loadContext() {
+ async function research(topic: string, prompt: string, emit: (e: AdvisorEvent) => void) {
+   const question = clip(prompt, 230)
+   emit({ type: 'research-start', topic, label: topicLabels[topic], question })
+-  let quota = false
++  let quota = false; let auth = false
+   const result = await generate({
+     tools: { google_search: google.tools.googleSearch({}) },
+     system: 'You are a careful development-sector researcher focused on Nepal. Use Google Search for every question. Report only facts found in search results, with the year and the name of the source for each figure. If something cannot be found, say so plainly. Never invent statistics. Be concise: at most 350 words.',
+     prompt,
+     maxOutputTokens: 900,
+     abortSignal: AbortSignal.timeout(32_000),
+-  }).catch((error) => { quota = isQuotaError(error); console.warn(`[ai-advisor] research "${topic}" failed: ${describeError(error)}`); return null })
++  }).catch((error) => { quota = isQuotaError(error); auth = isAuthError(error); console.warn(`[ai-advisor] research "${topic}" failed: ${describeError(error)}`); return null })
+   const sources: Source[] = (result?.sources ?? []).flatMap((s: any) => (s?.sourceType === 'url' && typeof s.url === 'string' ? [{ title: clip(s.title, 140) || new URL(s.url).hostname, url: s.url }] : []))
+   const domains = sources.slice(0, 6).map((s) => { try { return new URL(s.url).hostname.replace(/^www\./, '') } catch { return '' } })
+   emit({ type: 'research-done', topic, label: topicLabels[topic], ok: Boolean(result?.text?.trim()), count: sources.length, sources: sources.slice(0, 6).map((s) => clip(s.title, 40)), domains })
+-  return { topic, question, ok: Boolean(result?.text?.trim()), quota, notes: result?.text?.trim() || '(no research results for this topic)', sources }
++  return { topic, question, ok: Boolean(result?.text?.trim()), quota, auth, notes: result?.text?.trim() || '(no research results for this topic)', sources }
+ }
+ 
+ /** Parses the model's JSON, tolerating code fences, trailing commas and raw line breaks inside the object. */
+@@ -114,6 +117,7 @@ export async function generateReport(emit: (e: AdvisorEvent) => void = () => {})
+     run('context', `Which of these places in Nepal need what most right now: ${places}? Look for local conditions, recent disasters or floods, migration, school and health-facility gaps, and recent news or reports.`),
+     run('funding', `What are Nepal's current government and donor priorities (SDG 2030 progress, education and health policy, federal and local government programs, INGO and NGO focus areas) that a small volunteer-run US-Nepal NGO could align with? Also give realistic cost benchmarks in USD for community projects in Nepal such as school libraries, scholarships, health camps, and food or livelihood programs.`),
+   ])
++  if (findings.every((f) => !f.ok) && findings.some((f) => f.auth)) throw new Error(AUTH_MESSAGE)
+   // If every research step failed because of quota, stop now instead of writing an evidence-free report.
+   if (findings.every((f) => !f.ok) && findings.some((f) => f.quota)) throw new Error('The AI advisor has used up its Gemini API quota. Please wait for the quota to reset, or enable billing for the API key, then try again.')
+   const sources = [...new Map(findings.flatMap((f) => f.sources).map((s) => [s.url, s])).values()].slice(0, 30)
+@@ -141,6 +145,7 @@ Return ONLY one JSON object, with no markdown fences, in exactly this shape:
+       if (parsed.recommendations.length) report = parsed
+     } catch (error) {
+       console.warn(`[ai-advisor] synthesis attempt ${attempt + 1} failed: ${describeError(error)}`)
++      if (isAuthError(error)) throw new Error(AUTH_MESSAGE)
+       if (isQuotaError(error)) throw new Error('The AI advisor has used up its Gemini API quota. Please wait for the quota to reset, or enable billing for the API key, then try again.')
+     }
+   }

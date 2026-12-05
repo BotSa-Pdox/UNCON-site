@@ -1,13 +1,14 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import type { AdvisorEvent, Recommendation, Report, Source } from '@/lib/ai-advisor'
-import { AdvisorLive, emptyLive, type LiveState } from '@/components/admin/advisor-live'
+import { useEffect, useRef, useState } from 'react'
+import { BookOpenCheck, Copy, FileText, Printer, Search, Sparkles, Trash2 } from 'lucide-react'
+import type { AdvisorEvent } from '@/lib/ai-advisor'
+import { AdvisorLive, emptyLive, type LiveState, type LogKind } from '@/components/admin/advisor-live'
+import { ReportView, when, type ReportRow } from '@/components/admin/advisor-report'
+import './advisor.css'
 
-export type ReportRow = { id: string; model: string; report: Report; sources: Source[]; inputCounts: Record<string, number>; createdAt: string }
-const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+export type { ReportRow }
 const verdictLabel = { recommend: 'Recommend', consider: 'Consider', hold: 'Hold' } as const
 
 function toMarkdown(row: ReportRow) {
@@ -19,29 +20,7 @@ function toMarkdown(row: ReportRow) {
     '## Caveats', L(r.caveats), '## Sources', row.sources.map((s) => `- [${s.title}](${s.url})`).join('\n')].join('\n\n')
 }
 
-function Bullets({ title, items }: { title: string; items: string[] }) { return items.length ? <div className="ai-block"><h4>{title}</h4><ul>{items.map((i, k) => <li key={k}>{i}</li>)}</ul></div> : null }
-
-function Card({ rec, rank, reportId, index }: { rec: Recommendation; rank: number; reportId: string; index: number }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
-  const [draftId, setDraftId] = useState('')
-  async function draft() {
-    setState('busy')
-    const res = await fetch('/api/admin/ai-recommendations/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId, index }) })
-    if (!res.ok) { setState('error'); return }
-    setDraftId((await res.json()).id); setState('done')
-  }
-  return <article className="ai-card">
-    <header><span className="ai-rank">{rank}</span><div><h3>{rec.title}</h3><p className="adm-hint">{rec.focusArea} · {rec.location}{rec.basedOn !== 'new-idea' && rec.basedOnTitle ? ` · builds on ${rec.basedOn === 'proposal' ? 'proposal' : 'past project'} “${rec.basedOnTitle}”` : ' · new idea'}</p></div></header>
-    <div className="ai-badges"><span className="ai-chip ai-chip-blue">Priority {rec.priority}/10</span><span className={`ai-chip ai-${rec.feasibility}`}>Feasibility: {rec.feasibility}</span><span className={`ai-chip ai-${rec.confidence}`}>Evidence confidence: {rec.confidence}</span>{rec.budgetUsd && <span className="ai-chip">USD {rec.budgetUsd} (est.)</span>}{rec.timeline && <span className="ai-chip">{rec.timeline}</span>}</div>
-    <p className="ai-lead">{rec.summary}</p>
-    <div className="ai-block"><h4>Why now</h4><p>{rec.whyNow}</p></div>
-    <Bullets title="Evidence from research" items={rec.evidence} />
-    <div className="ai-cols"><Bullets title="Objectives" items={rec.objectives} /><Bullets title="Key activities" items={rec.activities} /></div>
-    <div className="ai-cols"><Bullets title="Risks to plan for" items={rec.risks} /><Bullets title="How to measure success" items={rec.successMeasures} /></div>
-    {rec.beneficiaries && <p className="adm-hint">Who benefits: {rec.beneficiaries}</p>}
-    <footer>{state === 'done' ? <Link className="adm-btn adm-btn-primary" href={`/admin/projects/${draftId}`}>Open the draft project →</Link> : <button type="button" className="adm-btn" onClick={draft} disabled={state === 'busy'}>{state === 'busy' ? 'Creating…' : 'Create draft project'}</button>}{state === 'error' && <span className="adm-error">Could not create the draft.</span>}<span className="adm-hint">Drafts stay unpublished until you publish them.</span></footer>
-  </article>
-}
+const log = (l: LiveState, t: number, kind: LogKind, text: string): LiveState => ({ ...l, log: [...l.log, { t, kind, text }].slice(-40) })
 
 export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
   const router = useRouter()
@@ -51,26 +30,33 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const started = useRef(0)
+  const top = useRef<HTMLDivElement>(null)
+  const seconds = () => Math.floor((Date.now() - started.current) / 1000)
+
   useEffect(() => {
     if (!busy) return
-    const t0 = Date.now()
-    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000)
+    const timer = setInterval(() => setElapsed(seconds()), 1000)
     const reveal = setInterval(() => setLive((l) => (l.shown < l.files.length ? { ...l, shown: l.shown + 1 } : l)), 380)
     return () => { clearInterval(timer); clearInterval(reveal) }
   }, [busy])
+
   function onEvent(e: AdvisorEvent) {
+    const t = seconds()
     setLive((l) => {
-      if (e.type === 'context') return { ...l, communities: e.communities, files: [...e.projects.map((title) => ({ kind: 'project' as const, title })), ...e.proposals.map((title) => ({ kind: 'proposal' as const, title }))].slice(0, 40) }
-      if (e.type === 'research-start') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: 'active', sources: [], count: 0 } } }
-      if (e.type === 'research-done') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: e.ok ? 'done' : 'failed', sources: e.sources, count: e.count } } }
-      if (e.type === 'writing') return { ...l, writing: true, shown: l.files.length }
+      if (e.type === 'context') return log({ ...l, communities: e.communities, files: [...e.projects.map((title) => ({ kind: 'project' as const, title })), ...e.proposals.map((title) => ({ kind: 'proposal' as const, title }))].slice(0, 40) }, t, 'read', `Opened ${e.projects.length} past project${e.projects.length === 1 ? '' : 's'} and ${e.proposals.length} proposal${e.proposals.length === 1 ? '' : 's'}`)
+      if (e.type === 'research-start') return log({ ...l, research: { ...l.research, [e.topic]: { label: e.label, question: e.question, state: 'active', sources: [], domains: [], count: 0 } } }, t, 'search', `Searching: ${e.label}`)
+      if (e.type === 'research-done') return log({ ...l, research: { ...l.research, [e.topic]: { label: e.label, question: l.research[e.topic]?.question ?? '', state: e.ok ? 'done' : 'failed', sources: e.sources, domains: e.domains.filter(Boolean), count: e.count } } }, t, e.ok ? 'found' : 'warn', e.ok ? `Read ${e.count} source${e.count === 1 ? '' : 's'} for “${e.label}”` : `No results for “${e.label}”`)
+      if (e.type === 'writing') return log({ ...l, writing: true, attempt: e.attempt, shown: l.files.length }, t, e.attempt ? 'warn' : 'write', e.attempt ? 'First draft was unusable. Trying again' : 'Writing the recommendations')
       return l
     })
   }
   const row = reports.find((r) => r.id === selected) || reports[0]
 
   async function generate() {
+    started.current = Date.now()
     setBusy(true); setLive(emptyLive); setElapsed(0); setError('')
+    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     try {
       const res = await fetch('/api/admin/ai-recommendations', { method: 'POST' })
       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong.')
@@ -96,23 +82,20 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
   }
   async function copy() { if (row) { await navigator.clipboard.writeText(toMarkdown(row)); setCopied(true); setTimeout(() => setCopied(false), 2000) } }
 
-  return <div className="ai-wrap">
-    <div className="ai-toolbar">
-      <button type="button" className="adm-btn adm-btn-primary" onClick={generate} disabled={busy}>{busy ? 'Researching…' : row ? 'Generate a new report' : 'Generate recommendations'}</button>
-      {reports.length > 0 && <select className="adm-input ai-select" aria-label="Choose a report" value={row?.id} onChange={(e) => setSelected(e.target.value)}>{reports.map((r) => <option key={r.id} value={r.id}>{when(r.createdAt)}</option>)}</select>}
-      {row && <><button type="button" className="adm-btn" onClick={copy}>{copied ? 'Copied' : 'Copy as text'}</button><button type="button" className="adm-btn" onClick={() => window.print()}>Print / save PDF</button><button type="button" className="adm-btn adm-btn-danger" onClick={remove}>Delete</button></>}
+  return <div className="adv" ref={top}>
+    <div className="adv-bar">
+      <button type="button" className="adm-btn adm-btn-primary adv-go" onClick={generate} disabled={busy}><Sparkles size={16} aria-hidden="true" />{busy ? 'Researching…' : row ? 'Generate a new report' : 'Generate recommendations'}</button>
+      {reports.length > 0 && !busy && <select className="adm-input adv-select" aria-label="Choose a report" value={row?.id} onChange={(e) => setSelected(e.target.value)}>{reports.map((r) => <option key={r.id} value={r.id}>{when(r.createdAt)}</option>)}</select>}
+      {row && !busy && <div className="adv-actions"><button type="button" className="adm-btn" onClick={copy}><Copy size={14} aria-hidden="true" />{copied ? 'Copied' : 'Copy as text'}</button><button type="button" className="adm-btn" onClick={() => window.print()}><Printer size={14} aria-hidden="true" />Print / PDF</button><button type="button" className="adm-btn adm-btn-danger" onClick={remove}><Trash2 size={14} aria-hidden="true" />Delete</button></div>}
     </div>
     {busy && <AdvisorLive live={live} elapsed={elapsed} />}
     {error && <p className="adm-error" role="alert">{error}</p>}
-    {!row && !busy && <div className="adm-empty"><p>No reports yet. Click “Generate recommendations” to have the AI review your proposals and past projects and research Nepal.</p></div>}
-    {row && <div className="ai-report">
-      <p className="adm-hint">Generated {when(row.createdAt)} · based on {row.inputCounts.projects ?? 0} projects, {row.inputCounts.proposals ?? 0} proposals and {row.inputCounts.sources ?? row.sources.length} web sources · model {row.model}</p>
-      <section className="ai-overview"><h2>Overview</h2><p>{row.report.overview}</p>{row.report.keyFindings.length > 0 && <ul>{row.report.keyFindings.map((f, i) => <li key={i}>{f}</li>)}</ul>}</section>
-      <h2 className="adm-h2">Recommended projects</h2>
-      <div className="ai-cards">{row.report.recommendations.map((r, i) => <Card key={`${row.id}-${i}`} rec={r} rank={i + 1} reportId={row.id} index={i} />)}</div>
-      {row.report.proposalReviews.length > 0 && <><h2 className="adm-h2">Review of submitted proposals</h2><ul className="adm-list">{row.report.proposalReviews.map((p) => <li key={p.proposalId} className="ai-review"><div className="ai-review-head"><strong>{p.title}</strong><span className={`ai-chip ai-v-${p.verdict}`}>{verdictLabel[p.verdict]} · {p.score}/10</span></div><p>{p.reasoning}</p><Bullets title="How to strengthen it" items={p.improvements} /></li>)}</ul></>}
-      {row.report.caveats.length > 0 && <section className="ai-caveats"><h3>Please keep in mind</h3><ul>{row.report.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul><p>AI research can be wrong or out of date. Verify key figures and budgets with local partners before committing resources.</p></section>}
-      {row.sources.length > 0 && <section><h2 className="adm-h2">Sources the AI consulted</h2><ul className="ai-sources">{row.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul></section>}
+    {!row && !busy && <div className="adv-empty">
+      <span className="adv-orb" aria-hidden="true"><Sparkles size={22} /></span>
+      <h2>Let the advisor suggest your next projects</h2>
+      <p>It reads what UNCON has done and what the public has proposed, researches current needs across Nepal, then ranks project ideas with evidence you can check.</p>
+      <ul><li><FileText size={18} aria-hidden="true" /><strong>Reads your records</strong><span>Past projects, proposals and communities</span></li><li><Search size={18} aria-hidden="true" /><strong>Researches Nepal</strong><span>Live web search with named sources</span></li><li><BookOpenCheck size={18} aria-hidden="true" /><strong>Recommends</strong><span>Ranked ideas you can turn into drafts</span></li></ul>
     </div>}
+    {row && !busy && <ReportView key={row.id} row={row} />}
   </div>
 }

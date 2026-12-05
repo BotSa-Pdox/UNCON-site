@@ -1,0 +1,766 @@
+diff --git a/app/admin/admin.css b/app/admin/admin.css
+index 7b53155..97336f0 100644
+--- a/app/admin/admin.css
++++ b/app/admin/admin.css
+@@ -86,50 +86,3 @@ textarea.adm-input { resize: vertical; line-height: 1.55; }
+ .prop-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px 24px; margin: 20px 0; } .prop-fact dt { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; } .prop-fact dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+ .prop-actions { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; } .prop-actions label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13px; }
+ .adm-error { color: var(--red-dark); font-weight: 600; }
+-
+-/* AI project advisor */
+-.ai-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; } .ai-select { width: auto; min-width: 200px; }
+-.ai-progress { display: flex; gap: 14px; align-items: center; padding: 18px 20px; border: 1px solid #bfd3fb; background: #eef4ff; border-radius: 10px; margin-bottom: 18px; }
+-.ai-spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #bfd3fb; border-top-color: #2563eb; animation: aiSpin .9s linear infinite; flex: none; } @keyframes aiSpin { to { transform: rotate(360deg); } }
+-.ai-overview { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin: 12px 0 8px; } .ai-overview h2 { margin: 0 0 8px; font-size: 20px; } .ai-overview ul { margin: 12px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+-.ai-cards { display: grid; gap: 18px; }
+-.ai-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px; } .ai-card header { display: flex; gap: 14px; align-items: flex-start; } .ai-card h3 { margin: 0; font-size: 20px; }
+-.ai-rank { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #2563eb; color: #fff; font-weight: 800; }
+-.ai-badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; } .ai-chip { padding: 4px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: #e9ecf3; color: #475069; }
+-.ai-chip-blue { background: #dbeafe; color: #1d4ed8; } .ai-high, .ai-v-recommend { background: #dcfce7; color: #166534; } .ai-medium, .ai-v-consider { background: #fef3c7; color: #92400e; } .ai-low, .ai-v-hold { background: #fee2e2; color: #991b1b; }
+-.ai-lead { font-size: 16.5px; font-weight: 600; margin: 0 0 12px; } .ai-block h4 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); } .ai-block p { margin: 0; } .ai-block ul { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
+-.ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 28px; }
+-.ai-card footer { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+-.ai-review { display: block; padding: 16px 18px; border-bottom: 1px solid var(--line); } .ai-review:last-child { border-bottom: 0; } .ai-review-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; } .ai-review p { margin: 8px 0 0; }
+-.ai-caveats { margin-top: 22px; padding: 16px 20px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; } .ai-caveats h3 { margin: 0 0 6px; } .ai-caveats ul { margin: 0 0 8px; padding-left: 20px; }
+-.ai-sources { columns: 2 320px; padding-left: 20px; } .ai-sources a { color: #1d4ed8; overflow-wrap: anywhere; }
+-@media print { .adm-side, .ai-toolbar, .ai-card footer { display: none !important; } .ai-card { break-inside: avoid; } }
+-
+-/* AI advisor: live progress */
+-.ai-live { background: #fff; border: 1px solid #bfd3fb; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 28px rgba(37, 99, 235, .08); }
+-.ai-stages { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: center; font-weight: 700; font-size: 14px; color: var(--muted); }
+-.ai-stages li { display: flex; align-items: center; gap: 8px; } .ai-stage-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e9ecf3; font-size: 12px; transition: background .3s, color .3s; }
+-.ai-stages .is-active { color: #1d4ed8; } .ai-stages .is-active .ai-stage-dot { background: #2563eb; color: #fff; animation: aiPulse 1.6s ease-out infinite; } .ai-stages .is-done { color: #166534; } .ai-stages .is-done .ai-stage-dot { background: #22c55e; color: #fff; }
+-.ai-timer { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); } @keyframes aiPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .45); } 100% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); } }
+-.ai-live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 860px) { .ai-live-grid { grid-template-columns: 1fr; } }
+-.ai-pane { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f8fafd; min-height: 250px; } .ai-pane h3 { display: flex; justify-content: space-between; margin: 0 0 10px; font-size: 15px; } .ai-pane h3 span { font-weight: 600; color: var(--muted); font-size: 13px; }
+-.ai-files { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; display: grid; gap: 6px; }
+-.ai-file { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; animation: aiSlide .4s ease-out both; }
+-.ai-file-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #dbeafe; color: #1d4ed8; flex: none; } .ai-file-proposal .ai-file-icon { background: #fef3c7; color: #b45309; }
+-.ai-file-text { flex: 1; min-width: 0; line-height: 1.3; } .ai-file-text small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+-.ai-file-check { color: #22c55e; opacity: 0; transition: opacity .3s .5s; } .ai-file:not(.is-scanning) .ai-file-check { opacity: 1; }
+-.ai-file.is-scanning::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(37, 99, 235, .22), transparent); animation: aiScan 1s ease-in-out infinite; }
+-@keyframes aiScan { from { left: -50%; } to { left: 110%; } } @keyframes aiSlide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+-.ai-wait { display: flex; align-items: center; gap: 10px; } .ai-dots { display: inline-flex; gap: 4px; } .ai-dots i { width: 7px; height: 7px; border-radius: 50%; background: #2563eb; animation: aiBounce 1s ease-in-out infinite; } .ai-dots i:nth-child(2) { animation-delay: .15s; } .ai-dots i:nth-child(3) { animation-delay: .3s; } @keyframes aiBounce { 50% { transform: translateY(-6px); opacity: .5; } }
+-.ai-research { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; } @media (max-width: 520px) { .ai-research { grid-template-columns: 1fr; justify-items: center; } }
+-.ai-radar { position: relative; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #eff6ff, #dbeafe); border: 1px solid #bfd3fb; overflow: hidden; }
+-.ai-ring { position: absolute; inset: 0; margin: auto; border: 1px solid rgba(37, 99, 235, .25); border-radius: 50%; } .ai-ring:nth-child(1) { width: 33%; height: 33%; } .ai-ring:nth-child(2) { width: 66%; height: 66%; } .ai-ring:nth-child(3) { width: 98%; height: 98%; }
+-.ai-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(37, 99, 235, 0) 0 70%, rgba(37, 99, 235, .5) 100%); animation: aiSpin 2.4s linear infinite; }
+-.ai-blip { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, .6); animation: aiPop .5s ease-out both, aiPulseBlip 2s 0.5s ease-out infinite; } @keyframes aiPop { from { transform: scale(0); } to { transform: scale(1); } } @keyframes aiPulseBlip { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .6); } 100% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); } }
+-.ai-topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .ai-topics li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; } .ai-topics strong { display: block; line-height: 1.3; } .ai-topics p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+-.ai-topic-state { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e9ecf3; font-size: 12px; font-weight: 800; color: #fff; } .is-done .ai-topic-state { background: #22c55e; } .is-failed .ai-topic-state { background: #f59e0b; }
+-.ai-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #bfd3fb; border-top-color: #2563eb; animation: aiSpin .8s linear infinite; } .ai-idle { width: 8px; height: 8px; border-radius: 50%; background: #c1cadb; }
+-.ai-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; } .ai-chips span { padding: 2px 9px; border-radius: 99px; background: #fff; border: 1px solid #bfd3fb; color: #1d4ed8; font-size: 12px; animation: aiPop .4s ease-out both; }
+-.ai-write { margin-top: 16px; } .ai-write-bar { display: block; height: 6px; border-radius: 6px; background: #e9ecf3; position: relative; overflow: hidden; } .ai-write.is-on .ai-write-bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 6px; background: linear-gradient(90deg, #2563eb, #60a5fa); animation: aiBar 1.4s ease-in-out infinite; } @keyframes aiBar { from { left: -40%; } to { left: 100%; } }
+-.ai-write p { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); } .ai-write.is-on p { color: #1d4ed8; }
+-@media (prefers-reduced-motion: reduce) { .ai-sweep, .ai-file.is-scanning::after, .ai-write.is-on .ai-write-bar::after { animation: none; } }
+diff --git a/components/admin/advisor-live.tsx b/components/admin/advisor-live.tsx
+index 83c90bb..e2c5b1e 100644
+--- a/components/admin/advisor-live.tsx
++++ b/components/admin/advisor-live.tsx
+@@ -1,40 +1,113 @@
+ 'use client'
+ 
+-import { useEffect, useRef } from 'react'
+-import { Check, FileText, Lightbulb } from 'lucide-react'
++import { useEffect, useRef, useState } from 'react'
++import { AlertTriangle, BookOpenCheck, Check, FileText, Globe2, Lightbulb, PenLine, Search, Sparkles, Users } from 'lucide-react'
+ 
++export type LogKind = 'read' | 'search' | 'found' | 'write' | 'warn'
++export type LogLine = { t: number; kind: LogKind; text: string }
++export type TopicState = { label: string; question: string; state: 'active' | 'done' | 'failed'; sources: string[]; domains: string[]; count: number }
+ export type LiveState = {
+   files: { kind: 'project' | 'proposal'; title: string }[]; shown: number; communities: number
+-  research: Record<string, { label: string; state: 'active' | 'done' | 'failed'; sources: string[]; count: number }>
+-  writing: boolean
++  research: Record<string, TopicState>
++  writing: boolean; attempt: number; log: LogLine[]
++}
++export const emptyLive: LiveState = { files: [], shown: 0, communities: 0, research: {}, writing: false, attempt: 0, log: [] }
++export const topics = ['needs', 'context', 'funding'] as const
++const topicIcon = { needs: BookOpenCheck, context: Users, funding: Globe2 } as const
++const topicFallback: Record<string, string> = { needs: 'Documented needs by sector', context: 'Conditions in your communities', funding: 'Government and donor priorities, cost benchmarks' }
++const logIcon = { read: FileText, search: Search, found: Check, write: PenLine, warn: AlertTriangle } as const
++const palette = ['#F5B94A', '#7DD3FC', '#4ADE80', '#F9A8D4', '#C4B5FD', '#FDBA74']
++
++export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
++const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
++
++/** Types text out one character at a time, like the AI is composing its search. */
++export function Typewriter({ text, active }: { text: string; active: boolean }) {
++  const [n, setN] = useState(0)
++  useEffect(() => {
++    if (!active || reduced()) { setN(text.length); return }
++    setN(0)
++    const id = setInterval(() => setN((v) => { if (v >= text.length) { clearInterval(id); return v }; return v + 2 }), 22)
++    return () => clearInterval(id)
++  }, [text, active])
++  return <>{text.slice(0, n)}{active && n < text.length && <span className="adv-caret" aria-hidden="true" />}</>
++}
++
++export function DomainBadge({ domain, index = 0 }: { domain: string; index?: number }) {
++  const hue = palette[[...domain].reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length]
++  return <span className="adv-domain" style={{ animationDelay: `${index * 110}ms` }}><b style={{ background: hue }}>{(domain[0] || '?').toUpperCase()}</b>{domain}</span>
+ }
+-export const emptyLive: LiveState = { files: [], shown: 0, communities: 0, research: {}, writing: false }
+-const topics = ['needs', 'context', 'funding']
+ 
+ export function AdvisorLive({ live, elapsed }: { live: LiveState; elapsed: number }) {
+-  const list = useRef<HTMLUListElement>(null)
+-  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [live.shown])
++  const logRef = useRef<HTMLOListElement>(null)
++  const filesRef = useRef<HTMLUListElement>(null)
++  useEffect(() => { filesRef.current?.scrollTo({ top: filesRef.current.scrollHeight, behavior: 'smooth' }) }, [live.shown])
++  useEffect(() => { logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: 'smooth' }) }, [live.log.length])
++
+   const readingDone = live.files.length > 0 && live.shown >= live.files.length
++  const researchStarted = Object.keys(live.research).length > 0
+   const researchDone = topics.every((t) => live.research[t] && live.research[t].state !== 'active')
+   const totalSources = Object.values(live.research).reduce((n, r) => n + r.count, 0)
+-  const blips = Object.values(live.research).flatMap((r) => r.sources).slice(0, 14)
+-  const stage = live.writing ? 2 : readingDone || Object.keys(live.research).length ? 1 : 0
+-  const stages = ['Read your records', 'Research Nepal', 'Write recommendations']
+-  return <div className="ai-live" role="status" aria-live="polite">
+-    <ol className="ai-stages">{stages.map((s, i) => { const done = i < stage || (i === 0 && readingDone) || (i === 1 && researchDone); return <li key={s} className={done ? 'is-done' : i === stage ? 'is-active' : ''}><span className="ai-stage-dot">{done ? <Check size={14} aria-hidden="true" /> : i + 1}</span>{s}</li> })}<li className="ai-timer">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</li></ol>
+-    <div className="ai-live-grid">
+-      <section className="ai-pane"><h3>Reading UNCON’s records <span>{Math.min(live.shown, live.files.length)}/{live.files.length || '…'}</span></h3>
+-        {live.files.length === 0 ? <p className="adm-hint ai-wait"><span className="ai-dots"><i /><i /><i /></span> Opening your projects and proposals</p> :
+-          <ul className="ai-files" ref={list}>{live.files.slice(0, live.shown).map((f, i, arr) => <li key={i} className={`ai-file ai-file-${f.kind}${i === arr.length - 1 && !readingDone ? ' is-scanning' : ''}`}><span className="ai-file-icon">{f.kind === 'project' ? <FileText size={16} aria-hidden="true" /> : <Lightbulb size={16} aria-hidden="true" />}</span><span className="ai-file-text"><small>{f.kind === 'project' ? 'Past project' : 'Proposal'}</small>{f.title}</span><Check className="ai-file-check" size={16} aria-hidden="true" /></li>)}</ul>}
+-        {live.communities > 0 && readingDone && <p className="adm-hint">Also noted {live.communities} communit{live.communities === 1 ? 'y' : 'ies'} UNCON works with.</p>}
+-      </section>
+-      <section className="ai-pane"><h3>Researching Nepal <span>{totalSources} sources</span></h3>
+-        <div className="ai-research">
+-          <div className="ai-radar" aria-hidden="true"><span className="ai-ring" /><span className="ai-ring" /><span className="ai-ring" /><span className="ai-sweep" />{blips.map((b, i) => <span key={`${b}-${i}`} className="ai-blip" style={{ left: `${50 + 38 * Math.cos(i * 2.4)}%`, top: `${50 + 38 * Math.sin(i * 2.4) * (0.55 + (i % 3) * 0.18)}%` }} />)}</div>
+-          <ul className="ai-topics">{topics.map((t) => { const r = live.research[t]; return <li key={t} className={r ? `is-${r.state}` : ''}><span className="ai-topic-state">{r?.state === 'done' ? <Check size={14} aria-hidden="true" /> : r?.state === 'failed' ? '!' : <i className={r ? 'ai-spin' : 'ai-idle'} />}</span><div><strong>{r?.label || { needs: 'Documented needs by sector', context: 'Conditions in your communities', funding: 'Government and donor priorities, cost benchmarks' }[t]}</strong>{r && r.state !== 'active' && <p>{r.state === 'failed' ? 'No results found for this topic.' : `${r.count} source${r.count === 1 ? '' : 's'} read`}</p>}{r && r.sources.length > 0 && <div className="ai-chips">{r.sources.map((s, i) => <span key={i} style={{ animationDelay: `${i * 120}ms` }}>{s}</span>)}</div>}</div></li> })}</ul>
+-        </div>
+-      </section>
++  const stage = live.writing ? 2 : readingDone || researchStarted ? 1 : 0
++  const stages = [{ name: 'Read your records', hint: `${Math.min(live.shown, live.files.length)} of ${live.files.length || '…'} opened` }, { name: 'Research Nepal', hint: `${totalSources} sources found` }, { name: 'Write recommendations', hint: live.writing ? 'Drafting now' : 'Waiting' }]
++  const fill = live.writing ? 100 : researchDone && readingDone ? 66 : researchStarted || readingDone ? 33 + (researchStarted ? 12 : 0) : 6
++
++  return <section className="adv-live" role="status" aria-live="polite" aria-label="The AI advisor is working">
++    <header className="adv-live-head">
++      <span className="adv-orb" aria-hidden="true"><Sparkles size={18} /></span>
++      <div><h2>Your advisor is working</h2><p>Watch how it reads your records, searches the web and builds its recommendations.</p></div>
++      <span className="adv-timer" aria-label={`Elapsed ${clock(elapsed)}`}>{clock(elapsed)}</span>
++    </header>
++
++    <ol className="adv-steps" style={{ ['--fill' as string]: `${fill}%` }}>
++      {stages.map((s, i) => {
++        const done = i < stage || (i === 0 && readingDone) || (i === 1 && researchDone && readingDone)
++        return <li key={s.name} className={done ? 'is-done' : i === stage ? 'is-active' : ''}><span className="adv-step-dot">{done ? <Check size={15} aria-hidden="true" /> : i + 1}</span><span><strong>{s.name}</strong><small>{s.hint}</small></span></li>
++      })}
++    </ol>
++
++    <div className="adv-live-grid">
++      <div className="adv-pane">
++        <h3><FileText size={15} aria-hidden="true" /> Reading UNCON’s records</h3>
++        {live.files.length === 0
++          ? <p className="adv-wait"><span className="adv-dots"><i /><i /><i /></span> Opening your projects and proposals…</p>
++          : <ul className="adv-files" ref={filesRef}>{live.files.slice(0, live.shown).map((f, i, arr) => {
++            const scanning = i === arr.length - 1 && !readingDone
++            return <li key={i} className={`adv-file is-${f.kind}${scanning ? ' is-scanning' : ''}`}><span className="adv-file-icon">{f.kind === 'project' ? <FileText size={15} aria-hidden="true" /> : <Lightbulb size={15} aria-hidden="true" />}</span><span className="adv-file-text"><small>{f.kind === 'project' ? 'Past project' : 'Proposal'}</small>{f.title}</span><Check className="adv-file-check" size={15} aria-hidden="true" /></li>
++          })}</ul>}
++        {live.communities > 0 && readingDone && <p className="adv-note"><Check size={13} aria-hidden="true" /> Also noted {live.communities} communit{live.communities === 1 ? 'y' : 'ies'} UNCON works with.</p>}
++      </div>
++
++      <div className="adv-pane">
++        <h3><Search size={15} aria-hidden="true" /> Searching the web for Nepal <em>{totalSources} sources</em></h3>
++        <ul className="adv-searches">{topics.map((t) => {
++          const r = live.research[t]; const Icon = topicIcon[t]
++          return <li key={t} className={`adv-search ${r ? `is-${r.state}` : 'is-idle'}`}>
++            <span className="adv-search-icon">{r?.state === 'done' ? <Check size={16} aria-hidden="true" /> : r?.state === 'failed' ? <AlertTriangle size={16} aria-hidden="true" /> : <Icon size={16} aria-hidden="true" />}{r?.state === 'active' && <i className="adv-ping" />}</span>
++            <div>
++              <strong>{r?.label || topicFallback[t]}</strong>
++              {r ? <p className="adv-query"><Typewriter text={r.question} active={r.state === 'active'} /></p> : <p className="adv-query is-muted">Queued</p>}
++              {r?.state === 'active' && <p className="adv-searching"><span className="adv-dots"><i /><i /><i /></span> Searching and reading pages</p>}
++              {r?.state === 'failed' && <p className="adv-failed">No results came back for this topic. It will be marked as low evidence.</p>}
++              {r && r.domains.length > 0 && <div className="adv-domains">{r.domains.map((d, i) => <DomainBadge key={`${d}-${i}`} domain={d} index={i} />)}{r.count > r.domains.length && <span className="adv-domain adv-more">+{r.count - r.domains.length} more</span>}</div>}
++            </div>
++          </li>
++        })}</ul>
++      </div>
++
++      <div className="adv-pane">
++        <h3><Sparkles size={15} aria-hidden="true" /> Activity</h3>
++        <ol className="adv-log" ref={logRef}>
++          {live.log.length === 0 && <li className="adv-log-empty">Waiting for the first step…</li>}
++          {live.log.map((l, i) => { const Icon = logIcon[l.kind]; return <li key={i} className={`is-${l.kind}`}><time>{clock(l.t)}</time><Icon size={13} aria-hidden="true" /><span>{l.text}</span></li> })}
++        </ol>
++      </div>
++
++      <div className={`adv-pane adv-compose${live.writing ? ' is-on' : ''}`}>
++        <h3><PenLine size={15} aria-hidden="true" /> Writing recommendations {live.attempt > 0 && <em>second try</em>}</h3>
++        <div className="adv-skeletons" aria-hidden="true">{[0, 1, 2].map((i) => <div key={i} className="adv-skel" style={{ animationDelay: `${i * 160}ms` }}><span className="adv-skel-rank">{i + 1}</span><div><i style={{ width: `${70 - i * 12}%` }} /><i style={{ width: '92%' }} /><i style={{ width: `${58 + i * 8}%` }} /></div></div>)}</div>
++        <p className="adv-compose-text">{live.writing ? 'Comparing the research with your records and drafting ranked project ideas…' : researchDone && readingDone ? 'Research complete. Preparing to write…' : 'Writing starts once the reading and research are finished.'}</p>
++      </div>
+     </div>
+-    <div className={`ai-write${live.writing ? ' is-on' : ''}`}><span className="ai-write-bar" /><p>{live.writing ? 'Comparing everything and writing your recommendations…' : researchDone && readingDone ? 'Research complete. Preparing to write…' : 'The AI will start writing once it has read your records and finished researching.'}</p></div>
+-  </div>
++  </section>
+ }
+diff --git a/components/admin/advisor-panel.tsx b/components/admin/advisor-panel.tsx
+index 7cbf66e..3b86e56 100644
+--- a/components/admin/advisor-panel.tsx
++++ b/components/admin/advisor-panel.tsx
+@@ -1,13 +1,14 @@
+ 'use client'
+ 
+-import Link from 'next/link'
+ import { useRouter } from 'next/navigation'
+-import { useEffect, useState } from 'react'
+-import type { AdvisorEvent, Recommendation, Report, Source } from '@/lib/ai-advisor'
+-import { AdvisorLive, emptyLive, type LiveState } from '@/components/admin/advisor-live'
++import { useEffect, useRef, useState } from 'react'
++import { BookOpenCheck, Copy, FileText, Printer, Search, Sparkles, Trash2 } from 'lucide-react'
++import type { AdvisorEvent } from '@/lib/ai-advisor'
++import { AdvisorLive, emptyLive, type LiveState, type LogKind } from '@/components/admin/advisor-live'
++import { ReportView, when, type ReportRow } from '@/components/admin/advisor-report'
++import './advisor.css'
+ 
+-export type ReportRow = { id: string; model: string; report: Report; sources: Source[]; inputCounts: Record<string, number>; createdAt: string }
+-const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
++export type { ReportRow }
+ const verdictLabel = { recommend: 'Recommend', consider: 'Consider', hold: 'Hold' } as const
+ 
+ function toMarkdown(row: ReportRow) {
+@@ -19,29 +20,7 @@ function toMarkdown(row: ReportRow) {
+     '## Caveats', L(r.caveats), '## Sources', row.sources.map((s) => `- [${s.title}](${s.url})`).join('\n')].join('\n\n')
+ }
+ 
+-function Bullets({ title, items }: { title: string; items: string[] }) { return items.length ? <div className="ai-block"><h4>{title}</h4><ul>{items.map((i, k) => <li key={k}>{i}</li>)}</ul></div> : null }
+-
+-function Card({ rec, rank, reportId, index }: { rec: Recommendation; rank: number; reportId: string; index: number }) {
+-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
+-  const [draftId, setDraftId] = useState('')
+-  async function draft() {
+-    setState('busy')
+-    const res = await fetch('/api/admin/ai-recommendations/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId, index }) })
+-    if (!res.ok) { setState('error'); return }
+-    setDraftId((await res.json()).id); setState('done')
+-  }
+-  return <article className="ai-card">
+-    <header><span className="ai-rank">{rank}</span><div><h3>{rec.title}</h3><p className="adm-hint">{rec.focusArea} · {rec.location}{rec.basedOn !== 'new-idea' && rec.basedOnTitle ? ` · builds on ${rec.basedOn === 'proposal' ? 'proposal' : 'past project'} “${rec.basedOnTitle}”` : ' · new idea'}</p></div></header>
+-    <div className="ai-badges"><span className="ai-chip ai-chip-blue">Priority {rec.priority}/10</span><span className={`ai-chip ai-${rec.feasibility}`}>Feasibility: {rec.feasibility}</span><span className={`ai-chip ai-${rec.confidence}`}>Evidence confidence: {rec.confidence}</span>{rec.budgetUsd && <span className="ai-chip">USD {rec.budgetUsd} (est.)</span>}{rec.timeline && <span className="ai-chip">{rec.timeline}</span>}</div>
+-    <p className="ai-lead">{rec.summary}</p>
+-    <div className="ai-block"><h4>Why now</h4><p>{rec.whyNow}</p></div>
+-    <Bullets title="Evidence from research" items={rec.evidence} />
+-    <div className="ai-cols"><Bullets title="Objectives" items={rec.objectives} /><Bullets title="Key activities" items={rec.activities} /></div>
+-    <div className="ai-cols"><Bullets title="Risks to plan for" items={rec.risks} /><Bullets title="How to measure success" items={rec.successMeasures} /></div>
+-    {rec.beneficiaries && <p className="adm-hint">Who benefits: {rec.beneficiaries}</p>}
+-    <footer>{state === 'done' ? <Link className="adm-btn adm-btn-primary" href={`/admin/projects/${draftId}`}>Open the draft project →</Link> : <button type="button" className="adm-btn" onClick={draft} disabled={state === 'busy'}>{state === 'busy' ? 'Creating…' : 'Create draft project'}</button>}{state === 'error' && <span className="adm-error">Could not create the draft.</span>}<span className="adm-hint">Drafts stay unpublished until you publish them.</span></footer>
+-  </article>
+-}
++const log = (l: LiveState, t: number, kind: LogKind, text: string): LiveState => ({ ...l, log: [...l.log, { t, kind, text }].slice(-40) })
+ 
+ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
+   const router = useRouter()
+@@ -51,26 +30,33 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
+   const [elapsed, setElapsed] = useState(0)
+   const [error, setError] = useState('')
+   const [copied, setCopied] = useState(false)
++  const started = useRef(0)
++  const top = useRef<HTMLDivElement>(null)
++  const seconds = () => Math.floor((Date.now() - started.current) / 1000)
++
+   useEffect(() => {
+     if (!busy) return
+-    const t0 = Date.now()
+-    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000)
++    const timer = setInterval(() => setElapsed(seconds()), 1000)
+     const reveal = setInterval(() => setLive((l) => (l.shown < l.files.length ? { ...l, shown: l.shown + 1 } : l)), 380)
+     return () => { clearInterval(timer); clearInterval(reveal) }
+   }, [busy])
++
+   function onEvent(e: AdvisorEvent) {
++    const t = seconds()
+     setLive((l) => {
+-      if (e.type === 'context') return { ...l, communities: e.communities, files: [...e.projects.map((title) => ({ kind: 'project' as const, title })), ...e.proposals.map((title) => ({ kind: 'proposal' as const, title }))].slice(0, 40) }
+-      if (e.type === 'research-start') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: 'active', sources: [], count: 0 } } }
+-      if (e.type === 'research-done') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: e.ok ? 'done' : 'failed', sources: e.sources, count: e.count } } }
+-      if (e.type === 'writing') return { ...l, writing: true, shown: l.files.length }
++      if (e.type === 'context') return log({ ...l, communities: e.communities, files: [...e.projects.map((title) => ({ kind: 'project' as const, title })), ...e.proposals.map((title) => ({ kind: 'proposal' as const, title }))].slice(0, 40) }, t, 'read', `Opened ${e.projects.length} past project${e.projects.length === 1 ? '' : 's'} and ${e.proposals.length} proposal${e.proposals.length === 1 ? '' : 's'}`)
++      if (e.type === 'research-start') return log({ ...l, research: { ...l.research, [e.topic]: { label: e.label, question: e.question, state: 'active', sources: [], domains: [], count: 0 } } }, t, 'search', `Searching: ${e.label}`)
++      if (e.type === 'research-done') return log({ ...l, research: { ...l.research, [e.topic]: { label: e.label, question: l.research[e.topic]?.question ?? '', state: e.ok ? 'done' : 'failed', sources: e.sources, domains: e.domains.filter(Boolean), count: e.count } } }, t, e.ok ? 'found' : 'warn', e.ok ? `Read ${e.count} source${e.count === 1 ? '' : 's'} for “${e.label}”` : `No results for “${e.label}”`)
++      if (e.type === 'writing') return log({ ...l, writing: true, attempt: e.attempt, shown: l.files.length }, t, e.attempt ? 'warn' : 'write', e.attempt ? 'First draft was unusable. Trying again' : 'Writing the recommendations')
+       return l
+     })
+   }
+   const row = reports.find((r) => r.id === selected) || reports[0]
+ 
+   async function generate() {
++    started.current = Date.now()
+     setBusy(true); setLive(emptyLive); setElapsed(0); setError('')
++    top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+     try {
+       const res = await fetch('/api/admin/ai-recommendations', { method: 'POST' })
+       if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong.')
+@@ -96,23 +82,20 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
+   }
+   async function copy() { if (row) { await navigator.clipboard.writeText(toMarkdown(row)); setCopied(true); setTimeout(() => setCopied(false), 2000) } }
+ 
+-  return <div className="ai-wrap">
+-    <div className="ai-toolbar">
+-      <button type="button" className="adm-btn adm-btn-primary" onClick={generate} disabled={busy}>{busy ? 'Researching…' : row ? 'Generate a new report' : 'Generate recommendations'}</button>
+-      {reports.length > 0 && <select className="adm-input ai-select" aria-label="Choose a report" value={row?.id} onChange={(e) => setSelected(e.target.value)}>{reports.map((r) => <option key={r.id} value={r.id}>{when(r.createdAt)}</option>)}</select>}
+-      {row && <><button type="button" className="adm-btn" onClick={copy}>{copied ? 'Copied' : 'Copy as text'}</button><button type="button" className="adm-btn" onClick={() => window.print()}>Print / save PDF</button><button type="button" className="adm-btn adm-btn-danger" onClick={remove}>Delete</button></>}
++  return <div className="adv" ref={top}>
++    <div className="adv-bar">
++      <button type="button" className="adm-btn adm-btn-primary adv-go" onClick={generate} disabled={busy}><Sparkles size={16} aria-hidden="true" />{busy ? 'Researching…' : row ? 'Generate a new report' : 'Generate recommendations'}</button>
++      {reports.length > 0 && !busy && <select className="adm-input adv-select" aria-label="Choose a report" value={row?.id} onChange={(e) => setSelected(e.target.value)}>{reports.map((r) => <option key={r.id} value={r.id}>{when(r.createdAt)}</option>)}</select>}
++      {row && !busy && <div className="adv-actions"><button type="button" className="adm-btn" onClick={copy}><Copy size={14} aria-hidden="true" />{copied ? 'Copied' : 'Copy as text'}</button><button type="button" className="adm-btn" onClick={() => window.print()}><Printer size={14} aria-hidden="true" />Print / PDF</button><button type="button" className="adm-btn adm-btn-danger" onClick={remove}><Trash2 size={14} aria-hidden="true" />Delete</button></div>}
+     </div>
+     {busy && <AdvisorLive live={live} elapsed={elapsed} />}
+     {error && <p className="adm-error" role="alert">{error}</p>}
+-    {!row && !busy && <div className="adm-empty"><p>No reports yet. Click “Generate recommendations” to have the AI review your proposals and past projects and research Nepal.</p></div>}
+-    {row && <div className="ai-report">
+-      <p className="adm-hint">Generated {when(row.createdAt)} · based on {row.inputCounts.projects ?? 0} projects, {row.inputCounts.proposals ?? 0} proposals and {row.inputCounts.sources ?? row.sources.length} web sources · model {row.model}</p>
+-      <section className="ai-overview"><h2>Overview</h2><p>{row.report.overview}</p>{row.report.keyFindings.length > 0 && <ul>{row.report.keyFindings.map((f, i) => <li key={i}>{f}</li>)}</ul>}</section>
+-      <h2 className="adm-h2">Recommended projects</h2>
+-      <div className="ai-cards">{row.report.recommendations.map((r, i) => <Card key={`${row.id}-${i}`} rec={r} rank={i + 1} reportId={row.id} index={i} />)}</div>
+-      {row.report.proposalReviews.length > 0 && <><h2 className="adm-h2">Review of submitted proposals</h2><ul className="adm-list">{row.report.proposalReviews.map((p) => <li key={p.proposalId} className="ai-review"><div className="ai-review-head"><strong>{p.title}</strong><span className={`ai-chip ai-v-${p.verdict}`}>{verdictLabel[p.verdict]} · {p.score}/10</span></div><p>{p.reasoning}</p><Bullets title="How to strengthen it" items={p.improvements} /></li>)}</ul></>}
+-      {row.report.caveats.length > 0 && <section className="ai-caveats"><h3>Please keep in mind</h3><ul>{row.report.caveats.map((c, i) => <li key={i}>{c}</li>)}</ul><p>AI research can be wrong or out of date. Verify key figures and budgets with local partners before committing resources.</p></section>}
+-      {row.sources.length > 0 && <section><h2 className="adm-h2">Sources the AI consulted</h2><ul className="ai-sources">{row.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}</ul></section>}
++    {!row && !busy && <div className="adv-empty">
++      <span className="adv-orb" aria-hidden="true"><Sparkles size={22} /></span>
++      <h2>Let the advisor suggest your next projects</h2>
++      <p>It reads what UNCON has done and what the public has proposed, researches current needs across Nepal, then ranks project ideas with evidence you can check.</p>
++      <ul><li><FileText size={18} aria-hidden="true" /><strong>Reads your records</strong><span>Past projects, proposals and communities</span></li><li><Search size={18} aria-hidden="true" /><strong>Researches Nepal</strong><span>Live web search with named sources</span></li><li><BookOpenCheck size={18} aria-hidden="true" /><strong>Recommends</strong><span>Ranked ideas you can turn into drafts</span></li></ul>
+     </div>}
++    {row && !busy && <ReportView key={row.id} row={row} />}
+   </div>
+ }
+diff --git a/components/admin/advisor-report.tsx b/components/admin/advisor-report.tsx
+new file mode 100644
+index 0000000..b48e12c
+--- /dev/null
++++ b/components/admin/advisor-report.tsx
+@@ -0,0 +1,215 @@
++'use client'
++
++import Link from 'next/link'
++import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
++import { AlertTriangle, ArrowRight, BookOpenCheck, ChevronDown, ChevronLeft, ChevronRight, Clock, FileText, Globe2, Lightbulb, MapPin, RotateCcw, Search, ShieldCheck, Sparkles, Users, Wallet, X } from 'lucide-react'
++import type { ProposalReview, Recommendation, Report, ResearchTrail, Source } from '@/lib/ai-advisor'
++import { CountUp } from '@/components/count-up'
++import { DomainBadge } from '@/components/admin/advisor-live'
++
++export type ReportRow = { id: string; model: string; report: Report; sources: Source[]; inputCounts: Record<string, number>; createdAt: string }
++type Filter = 'all' | Recommendation['basedOn']
++type Sort = 'priority' | 'feasibility' | 'confidence'
++type Draft = { state: 'busy' | 'done' | 'error'; id?: string }
++
++const level = { high: 3, medium: 2, low: 1 } as const
++const originLabel = { proposal: 'From a submitted proposal', 'past-project': 'Expands a past project', 'new-idea': 'New idea' } as const
++const originIcon = { proposal: Lightbulb, 'past-project': FileText, 'new-idea': Sparkles } as const
++const verdictLabel = { recommend: 'Recommend', consider: 'Consider', hold: 'Hold' } as const
++const topicIcon: Record<string, typeof Globe2> = { needs: BookOpenCheck, context: Users, funding: Globe2 }
++export const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
++const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
++
++function Meter({ label, value }: { label: string; value: keyof typeof level }) {
++  return <div className={`adv-meter is-${value}`} title={`${label}: ${value}`}><span>{label}</span><i aria-hidden="true">{[1, 2, 3].map((n) => <b key={n} className={n <= level[value] ? 'on' : ''} />)}</i><em>{value}</em></div>
++}
++
++function Ring({ value }: { value: number }) {
++  const c = 2 * Math.PI * 22
++  return <svg className="adv-ring" viewBox="0 0 56 56" role="img" aria-label={`Priority ${value} out of 10`}><circle cx="28" cy="28" r="22" className="adv-ring-bg" /><circle cx="28" cy="28" r="22" className="adv-ring-fg" strokeDasharray={c} style={{ ['--c' as string]: c, strokeDashoffset: c * (1 - value / 10) }} transform="rotate(-90 28 28)" /><text x="28" y="33" textAnchor="middle">{value}</text></svg>
++}
++
++function List({ items, numbered }: { items: string[]; numbered?: boolean }) {
++  const Tag = numbered ? 'ol' : 'ul'
++  return items.length ? <Tag className={`adv-list${numbered ? ' is-steps' : ''}`}>{items.map((i, k) => <li key={k}>{i}</li>)}</Tag> : <p className="adv-muted">Nothing listed.</p>
++}
++
++/* ---------- Research timeline (also replays the animation) ---------- */
++function Trail({ row }: { row: ReportRow }) {
++  const [run, setRun] = useState(0)
++  const [open, setOpen] = useState<string>('')
++  const trail: ResearchTrail[] = row.report.research ?? []
++  const records = (row.inputCounts.projects ?? 0) + (row.inputCounts.proposals ?? 0)
++  const steps: { key: string; icon: typeof Globe2; title: string; body: React.ReactNode }[] = [
++    { key: 'read', icon: FileText, title: `Read ${records} of your records`, body: <p>{row.inputCounts.projects ?? 0} past projects, {row.inputCounts.proposals ?? 0} public proposals{row.inputCounts.communities ? ` and ${row.inputCounts.communities} communities` : ''}.</p> },
++    ...trail.map((t) => {
++      const doms = [...new Set(t.sources.map((s) => host(s.url)))]
++      return { key: t.topic, icon: topicIcon[t.topic] ?? Globe2, title: t.label, body: <>
++        <p className="adv-query"><Search size={13} aria-hidden="true" /> {t.question}</p>
++        {t.ok ? <div className="adv-domains">{doms.slice(0, 8).map((d, i) => <DomainBadge key={d} domain={d} index={i} />)}</div> : <p className="adv-failed">No results came back for this topic, so recommendations that rely on it are marked low evidence.</p>}
++        {t.ok && t.notes && <><button type="button" className="adv-link" onClick={() => setOpen(open === t.topic ? '' : t.topic)} aria-expanded={open === t.topic}>{open === t.topic ? 'Hide' : 'Show'} what it found <ChevronDown size={14} aria-hidden="true" /></button>{open === t.topic && <div className="adv-notes">{t.notes}</div>}</>}
++      </> }
++    }),
++    { key: 'write', icon: Sparkles, title: `Wrote ${row.report.recommendations.length} recommendations`, body: <p>Ranked by priority and checked against the research. Every idea lists its evidence and confidence.</p> },
++  ]
++  return <section className="adv-card adv-trail" aria-labelledby="adv-trail-h">
++    <div className="adv-section-head"><div><h2 id="adv-trail-h">How the advisor worked</h2><p className="adv-muted">{trail.length ? 'The steps it took to reach these recommendations.' : 'This older report did not save its research steps. New reports will include them.'}</p></div><button type="button" className="adm-btn" onClick={() => setRun((n) => n + 1)}><RotateCcw size={14} aria-hidden="true" /> Replay</button></div>
++    <ol className="adv-timeline" key={run}>{steps.map((s, i) => { const Icon = s.icon; return <li key={s.key} style={{ animationDelay: `${i * 380}ms` }}><span className="adv-node"><Icon size={15} aria-hidden="true" /></span><div><h3>{s.title}</h3>{s.body}</div></li> })}</ol>
++  </section>
++}
++
++/* ---------- Recommendation card + detail drawer ---------- */
++function RecCard({ rec, rank, index, onOpen, draft, onDraft }: { rec: Recommendation; rank: number; index: number; onOpen: () => void; draft?: Draft; onDraft: () => void }) {
++  const Origin = originIcon[rec.basedOn]
++  return <article className={`adv-rec is-${rec.confidence}`} style={{ animationDelay: `${Math.min(index, 8) * 70}ms` }}>
++    <button type="button" className="adv-rec-main" onClick={onOpen} aria-label={`Open details for ${rec.title}`}>
++      <div className="adv-rec-top"><span className="adv-rank">#{rank}</span><Ring value={rec.priority} /></div>
++      <span className="adv-origin"><Origin size={13} aria-hidden="true" /> {originLabel[rec.basedOn]}</span>
++      <h3>{rec.title}</h3>
++      <p className="adv-rec-sum">{rec.summary}</p>
++      <div className="adv-facts">{rec.location && <span><MapPin size={13} aria-hidden="true" />{rec.location}</span>}{rec.budgetUsd && <span><Wallet size={13} aria-hidden="true" />USD {rec.budgetUsd}</span>}{rec.timeline && <span><Clock size={13} aria-hidden="true" />{rec.timeline}</span>}</div>
++      <div className="adv-meters"><Meter label="Feasibility" value={rec.feasibility} /><Meter label="Evidence" value={rec.confidence} /></div>
++    </button>
++    <footer>
++      <button type="button" className="adv-link" onClick={onOpen}>View details <ArrowRight size={14} aria-hidden="true" /></button>
++      {draft?.state === 'done' ? <Link className="adm-btn adm-btn-primary" href={`/admin/projects/${draft.id}`}>Open draft →</Link> : <button type="button" className="adm-btn" onClick={onDraft} disabled={draft?.state === 'busy'}>{draft?.state === 'busy' ? 'Creating…' : draft?.state === 'error' ? 'Try again' : 'Create draft'}</button>}
++    </footer>
++  </article>
++}
++
++const tabs = ['Summary', 'Evidence', 'Plan', 'Risks & success'] as const
++function Drawer({ rec, rank, total, draft, onDraft, onClose, onStep }: { rec: Recommendation; rank: number; total: number; draft?: Draft; onDraft: () => void; onClose: () => void; onStep: (d: -1 | 1) => void }) {
++  const [tab, setTab] = useState<(typeof tabs)[number]>('Summary')
++  const closeRef = useRef<HTMLButtonElement>(null)
++  useEffect(() => { setTab('Summary') }, [rec])
++  useEffect(() => {
++    const prev = document.activeElement as HTMLElement | null
++    closeRef.current?.focus()
++    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'ArrowRight' && !(e.target instanceof HTMLInputElement)) onStep(1); if (e.key === 'ArrowLeft' && !(e.target instanceof HTMLInputElement)) onStep(-1) }
++    document.addEventListener('keydown', key); document.body.style.overflow = 'hidden'
++    return () => { document.removeEventListener('keydown', key); document.body.style.overflow = ''; prev?.focus() }
++  }, [onClose, onStep])
++  return <div className="adv-drawer-wrap" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
++    <aside className="adv-drawer" role="dialog" aria-modal="true" aria-label={rec.title}>
++      <header>
++        <div className="adv-drawer-nav"><button type="button" className="adv-icon" onClick={() => onStep(-1)} disabled={rank === 1} aria-label="Previous recommendation"><ChevronLeft size={18} /></button><span>{rank} of {total}</span><button type="button" className="adv-icon" onClick={() => onStep(1)} disabled={rank === total} aria-label="Next recommendation"><ChevronRight size={18} /></button><button ref={closeRef} type="button" className="adv-icon adv-close" onClick={onClose} aria-label="Close details"><X size={18} /></button></div>
++        <div className="adv-drawer-title"><Ring value={rec.priority} /><div><span className="adv-origin">{originLabel[rec.basedOn]}{rec.basedOn !== 'new-idea' && rec.basedOnTitle ? ` · “${rec.basedOnTitle}”` : ''}</span><h2>{rec.title}</h2><p className="adv-muted">{rec.focusArea}{rec.location ? ` · ${rec.location}` : ''}</p></div></div>
++        <div className="adv-tabs" role="tablist">{tabs.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'is-on' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
++      </header>
++      <div className="adv-drawer-body" role="tabpanel" key={`${rank}-${tab}`}>
++        {tab === 'Summary' && <>
++          <p className="adv-lead">{rec.summary}</p>
++          <div className="adv-stats"><div><Wallet size={16} aria-hidden="true" /><small>Estimated budget</small><strong>{rec.budgetUsd ? `USD ${rec.budgetUsd}` : 'Not estimated'}</strong></div><div><Clock size={16} aria-hidden="true" /><small>Timeline</small><strong>{rec.timeline || 'Not set'}</strong></div><div><Users size={16} aria-hidden="true" /><small>Who benefits</small><strong>{rec.beneficiaries || 'Not specified'}</strong></div></div>
++          <h4>Why now</h4><p>{rec.whyNow}</p>
++          <div className="adv-meters is-wide"><Meter label="Feasibility" value={rec.feasibility} /><Meter label="Evidence confidence" value={rec.confidence} /></div>
++        </>}
++        {tab === 'Evidence' && <>
++          {rec.confidence === 'low' && <p className="adv-warn"><AlertTriangle size={16} aria-hidden="true" /> The advisor found little hard evidence for this idea. Treat it as a starting point and verify it locally.</p>}
++          <h4>What the research found</h4><List items={rec.evidence} />
++        </>}
++        {tab === 'Plan' && <><h4>Objectives</h4><List items={rec.objectives} /><h4>Key activities</h4><List items={rec.activities} numbered /></>}
++        {tab === 'Risks & success' && <><h4>Risks to plan for</h4><List items={rec.risks} /><h4>How to measure success</h4><List items={rec.successMeasures} /></>}
++      </div>
++      <footer>{draft?.state === 'done' ? <Link className="adm-btn adm-btn-primary" href={`/admin/projects/${draft.id}`}>Open the draft project →</Link> : <button type="button" className="adm-btn adm-btn-primary" onClick={onDraft} disabled={draft?.state === 'busy'}>{draft?.state === 'busy' ? 'Creating…' : 'Create draft project'}</button>}{draft?.state === 'error' && <span className="adm-error">Could not create the draft.</span>}<span className="adm-hint">Drafts stay unpublished until you publish them.</span></footer>
++    </aside>
++  </div>
++}
++
++/* ---------- Proposal reviews ---------- */
++function Reviews({ reviews }: { reviews: ProposalReview[] }) {
++  const [filter, setFilter] = useState<'all' | ProposalReview['verdict']>('all')
++  const [open, setOpen] = useState('')
++  const counts = { recommend: 0, consider: 0, hold: 0 }; reviews.forEach((r) => { counts[r.verdict]++ })
++  const shown = reviews.filter((r) => filter === 'all' || r.verdict === filter).sort((a, b) => b.score - a.score)
++  return <section className="adv-card" aria-labelledby="adv-rev-h">
++    <div className="adv-section-head"><div><h2 id="adv-rev-h">Review of submitted proposals</h2><p className="adv-muted">How each public proposal scored, and what would make it stronger.</p></div>
++      <div className="adv-chips" role="group" aria-label="Filter by verdict"><button type="button" className={filter === 'all' ? 'is-on' : ''} onClick={() => setFilter('all')}>All {reviews.length}</button>{(['recommend', 'consider', 'hold'] as const).map((v) => <button key={v} type="button" className={filter === v ? 'is-on' : ''} onClick={() => setFilter(v)} disabled={!counts[v]}>{verdictLabel[v]} {counts[v]}</button>)}</div></div>
++    <ul className="adv-reviews">{shown.map((p, i) => <li key={p.proposalId} className={`is-${p.verdict}${open === p.proposalId ? ' is-open' : ''}`} style={{ animationDelay: `${i * 60}ms` }}>
++      <button type="button" onClick={() => setOpen(open === p.proposalId ? '' : p.proposalId)} aria-expanded={open === p.proposalId}>
++        <span className={`adv-verdict is-${p.verdict}`}>{verdictLabel[p.verdict]}</span><strong>{p.title}</strong>
++        <span className="adv-score"><i style={{ ['--w' as string]: `${p.score * 10}%` }} /><b>{p.score}/10</b></span><ChevronDown size={16} className="adv-chev" aria-hidden="true" />
++      </button>
++      {open === p.proposalId && <div className="adv-review-body"><p>{p.reasoning}</p>{p.improvements.length > 0 && <><h4>How to strengthen it</h4><List items={p.improvements} /></>}</div>}
++    </li>)}{shown.length === 0 && <li className="adv-muted adv-none">No proposals with this verdict.</li>}</ul>
++  </section>
++}
++
++/* ---------- Sources grouped by website ---------- */
++function Sources({ sources }: { sources: Source[] }) {
++  const [all, setAll] = useState(false)
++  const groups = useMemo(() => { const m = new Map<string, Source[]>(); sources.forEach((s) => { const h = host(s.url); m.set(h, [...(m.get(h) ?? []), s]) }); return [...m].sort((a, b) => b[1].length - a[1].length) }, [sources])
++  if (!sources.length) return null
++  const shown = all ? groups : groups.slice(0, 6)
++  return <section className="adv-card" aria-labelledby="adv-src-h">
++    <div className="adv-section-head"><div><h2 id="adv-src-h">Sources the AI consulted</h2><p className="adv-muted">{sources.length} pages from {groups.length} websites. Open them to check the figures.</p></div></div>
++    <div className="adv-src-grid">{shown.map(([d, list]) => <div key={d} className="adv-src"><DomainBadge domain={d} /><ul>{list.slice(0, 3).map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></li>)}{list.length > 3 && <li className="adv-muted">+{list.length - 3} more from this site</li>}</ul></div>)}</div>
++    {groups.length > 6 && <button type="button" className="adv-link" onClick={() => setAll(!all)}>{all ? 'Show fewer websites' : `Show all ${groups.length} websites`}</button>}
++  </section>
++}
++
++/* ---------- Whole report ---------- */
++export function ReportView({ row }: { row: ReportRow }) {
++  const r = row.report
++  const [filter, setFilter] = useState<Filter>('all')
++  const [sort, setSort] = useState<Sort>('priority')
++  const [query, setQuery] = useState('')
++  const [openIdx, setOpenIdx] = useState<number | null>(null)
++  const [drafts, setDrafts] = useState<Record<number, Draft>>({})
++
++  // Keep each recommendation's original index: the draft endpoint looks it up by position in the saved report.
++  const items = useMemo(() => {
++    const q = query.trim().toLowerCase()
++    const list = r.recommendations.map((rec, idx) => ({ rec, idx })).filter(({ rec }) => (filter === 'all' || rec.basedOn === filter) && (!q || `${rec.title} ${rec.focusArea} ${rec.location} ${rec.summary}`.toLowerCase().includes(q)))
++    if (sort === 'feasibility') list.sort((a, b) => level[b.rec.feasibility] - level[a.rec.feasibility] || a.idx - b.idx)
++    if (sort === 'confidence') list.sort((a, b) => level[b.rec.confidence] - level[a.rec.confidence] || a.idx - b.idx)
++    return list
++  }, [r.recommendations, filter, sort, query])
++  const counts = useMemo(() => ({ all: r.recommendations.length, proposal: r.recommendations.filter((x) => x.basedOn === 'proposal').length, 'past-project': r.recommendations.filter((x) => x.basedOn === 'past-project').length, 'new-idea': r.recommendations.filter((x) => x.basedOn === 'new-idea').length }), [r.recommendations])
++
++  async function makeDraft(index: number) {
++    setDrafts((d) => ({ ...d, [index]: { state: 'busy' } }))
++    try {
++      const res = await fetch('/api/admin/ai-recommendations/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId: row.id, index }) })
++      if (!res.ok) throw new Error()
++      const { id } = await res.json()
++      setDrafts((d) => ({ ...d, [index]: { state: 'done', id } }))
++    } catch { setDrafts((d) => ({ ...d, [index]: { state: 'error' } })) }
++  }
++  const pos = openIdx === null ? -1 : items.findIndex((x) => x.idx === openIdx)
++  const open = pos >= 0 ? items[pos] : null
++  const step = (dir: -1 | 1) => { const n = items[pos + dir]; if (n) setOpenIdx(n.idx) }
++  const close = useCallback(() => setOpenIdx(null), [])
++  const stepRef = useRef(step); stepRef.current = step
++  const stable = useMemo(() => (d: -1 | 1) => stepRef.current(d), [])
++
++  const stats = [{ icon: Sparkles, n: r.recommendations.length, label: 'Project ideas' }, { icon: Lightbulb, n: r.proposalReviews.length, label: 'Proposals reviewed' }, { icon: Globe2, n: row.inputCounts.sources ?? row.sources.length, label: 'Web sources' }, { icon: FileText, n: (row.inputCounts.projects ?? 0) + (row.inputCounts.proposals ?? 0), label: 'Records read' }]
++  return <div className="adv-report">
++    <p className="adm-hint">Generated {when(row.createdAt)} · model {row.model}</p>
++    <div className="adv-stat-row">{stats.map((s, i) => { const Icon = s.icon; return <div key={s.label} className="adv-stat" style={{ animationDelay: `${i * 90}ms` }}><Icon size={18} aria-hidden="true" /><strong><CountUp value={String(s.n)} /></strong><span>{s.label}</span></div> })}</div>
++
++    <section className="adv-card adv-overview"><h2>Overview</h2><p>{r.overview}</p>
++      {r.keyFindings.length > 0 && <><h3>Key findings</h3><ol className="adv-findings">{r.keyFindings.map((f, i) => <li key={i} style={{ animationDelay: `${i * 90}ms` }}><span>{i + 1}</span>{f}</li>)}</ol></>}
++    </section>
++
++    <Trail row={row} />
++
++    <section aria-labelledby="adv-rec-h">
++      <div className="adv-section-head"><div><h2 id="adv-rec-h">Recommended projects</h2><p className="adv-muted">Open any idea for its evidence, plan and risks, or turn it into a draft project.</p></div></div>
++      <div className="adv-toolbar">
++        <div className="adv-chips" role="group" aria-label="Filter by origin">{([['all', 'All'], ['proposal', 'From proposals'], ['past-project', 'Expansions'], ['new-idea', 'New ideas']] as const).map(([k, l]) => <button key={k} type="button" className={filter === k ? 'is-on' : ''} onClick={() => setFilter(k)} disabled={!counts[k]}>{l} <b>{counts[k]}</b></button>)}</div>
++        <label className="adv-search-box"><Search size={15} aria-hidden="true" /><input type="search" placeholder="Search ideas" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search recommendations" /></label>
++        <select className="adm-input adv-sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort recommendations"><option value="priority">Sort: priority</option><option value="feasibility">Sort: most feasible</option><option value="confidence">Sort: strongest evidence</option></select>
++      </div>
++      <div className="adv-grid" key={`${filter}-${sort}-${query}`}>
++        {items.map(({ rec, idx }, i) => <RecCard key={idx} rec={rec} rank={idx + 1} index={i} onOpen={() => setOpenIdx(idx)} draft={drafts[idx]} onDraft={() => makeDraft(idx)} />)}
++        {items.length === 0 && <p className="adv-muted adv-none">No ideas match these filters.</p>}
++      </div>
++    </section>
++
++    {r.proposalReviews.length > 0 && <Reviews reviews={r.proposalReviews} />}
++    {r.caveats.length > 0 && <section className="adv-caveats"><h3><ShieldCheck size={17} aria-hidden="true" /> Please keep in mind</h3><List items={r.caveats} /><p>AI research can be wrong or out of date. Verify key figures and budgets with local partners before committing resources.</p></section>}
++    <Sources sources={row.sources} />
++
++    {open && <Drawer rec={open.rec} rank={pos + 1} total={items.length} draft={drafts[open.idx]} onDraft={() => makeDraft(open.idx)} onClose={close} onStep={stable} />}
++  </div>
++}
+diff --git a/components/admin/advisor.css b/components/admin/advisor.css
+new file mode 100644
+index 0000000..e95d43b
+--- /dev/null
++++ b/components/admin/advisor.css
+@@ -0,0 +1,156 @@
++/* AI project advisor: live research view + interactive report. Palette follows the site tokens in globals.css. */
++.adv { --a-ink: var(--blue-dark); --a-gold: #B7791F; --a-terra: #B4532A; --a-ok: #15803D; --a-warn: #B45309; --a-bad: #B91C1C; --a-card: #fff; --a-line: var(--line); --a-ease: cubic-bezier(.22,.61,.36,1); }
++.adv * { min-width: 0; }
++.adv-muted { color: var(--muted); font-size: 14px; margin: 0; }
++.adv-none { grid-column: 1 / -1; padding: 28px; text-align: center; }
++
++/* shared motion */
++@keyframes advRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
++@keyframes advPop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
++@keyframes advSpin { to { transform: rotate(360deg); } }
++@keyframes advBounce { 50% { transform: translateY(-5px); opacity: .5; } }
++@keyframes advPing { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(2.2); opacity: 0; } }
++@keyframes advScan { from { left: -50%; } to { left: 110%; } }
++@keyframes advBlink { 50% { opacity: 0; } }
++@keyframes advShimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
++@keyframes advGrow { from { width: 0; } }
++@keyframes advRing { from { stroke-dashoffset: var(--c); } }
++@keyframes advSlide { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
++@keyframes advFade { from { opacity: 0; } to { opacity: 1; } }
++@keyframes advGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,185,74,.5); } 50% { box-shadow: 0 0 0 10px rgba(245,185,74,0); } }
++
++/* top bar */
++.adv-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 20px; }
++.adv-go { gap: 8px; padding: 11px 18px; } .adv-select { width: auto; min-width: 200px; }
++.adv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; } .adv-actions .adm-btn { gap: 7px; }
++
++/* empty state */
++.adv-empty { background: #fff; border: 1px dashed #c9bfae; border-radius: 16px; padding: 40px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: advRise .5s var(--a-ease) both; }
++.adv-empty h2 { font-size: 24px; } .adv-empty > p { max-width: 560px; color: var(--muted); margin: 0; }
++.adv-empty ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; width: min(760px, 100%); }
++.adv-empty li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px; border-radius: 12px; background: var(--soft); border: 1px solid var(--a-line); } .adv-empty li svg { color: var(--a-gold); } .adv-empty li span { font-size: 13px; color: var(--muted); }
++.adv-orb { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #F5B94A, #B4532A); color: #fff; animation: advGlow 2.4s ease-in-out infinite; }
++
++/* ============ LIVE VIEW (dark) ============ */
++.adv-live { background: #0F172A; color: #E2E8F0; border-radius: 18px; padding: 22px; margin-bottom: 24px; box-shadow: 0 24px 60px rgba(15,23,42,.35); animation: advRise .45s var(--a-ease) both; }
++.adv-live h2, .adv-live h3 { color: #fff; font-family: var(--font); }
++.adv-live-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; } .adv-live-head h2 { font-size: 20px; } .adv-live-head p { margin: 2px 0 0; color: #94A3B8; font-size: 14px; } .adv-live-head > div { flex: 1; }
++.adv-timer { font: 700 22px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #F5B94A; padding: 8px 12px; border-radius: 10px; background: rgba(245,185,74,.1); }
++.adv-steps { list-style: none; margin: 0 0 22px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; position: relative; }
++.adv-steps::before, .adv-steps::after { content: ''; position: absolute; left: 16px; top: 15px; height: 3px; border-radius: 3px; }
++.adv-steps::before { right: 16px; background: rgba(255,255,255,.1); } .adv-steps::after { width: calc((100% - 32px) * var(--fill, 0%) / 100); background: linear-gradient(90deg, #F5B94A, #4ADE80); transition: width .8s var(--a-ease); }
++.adv-steps li { position: relative; z-index: 1; display: flex; gap: 10px; align-items: flex-start; color: #94A3B8; font-size: 14px; } .adv-steps strong { display: block; color: inherit; font-size: 14px; } .adv-steps small { display: block; font-size: 12px; opacity: .85; }
++.adv-step-dot { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #1E293B; border: 2px solid #334155; font-weight: 800; font-size: 13px; transition: all .4s; }
++.adv-steps .is-active { color: #fff; } .adv-steps .is-active .adv-step-dot { background: #F5B94A; border-color: #F5B94A; color: #0F172A; animation: advGlow 1.8s ease-in-out infinite; }
++.adv-steps .is-done { color: #CBD5E1; } .adv-steps .is-done .adv-step-dot { background: #4ADE80; border-color: #4ADE80; color: #0F172A; animation: advPop .4s both; }
++.adv-live-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
++.adv-pane { background: #162036; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px; min-height: 220px; }
++.adv-pane h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; letter-spacing: .02em; } .adv-pane h3 svg { color: #F5B94A; } .adv-pane h3 em { margin-left: auto; font-style: normal; font-weight: 600; font-size: 12px; color: #94A3B8; }
++.adv-wait, .adv-searching { display: flex; align-items: center; gap: 9px; color: #94A3B8; font-size: 13px; margin: 6px 0 0; }
++.adv-dots { display: inline-flex; gap: 4px; } .adv-dots i { width: 6px; height: 6px; border-radius: 50%; background: #F5B94A; animation: advBounce 1s ease-in-out infinite; } .adv-dots i:nth-child(2) { animation-delay: .15s; } .adv-dots i:nth-child(3) { animation-delay: .3s; }
++.adv-files { list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; display: grid; gap: 6px; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
++.adv-file { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); border-radius: 9px; font-size: 13.5px; animation: advRise .35s var(--a-ease) both; }
++.adv-file-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: rgba(125,211,252,.15); color: #7DD3FC; } .adv-file.is-proposal .adv-file-icon { background: rgba(245,185,74,.15); color: #F5B94A; }
++.adv-file-text { flex: 1; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .adv-file-text small { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #94A3B8; }
++.adv-file-check { color: #4ADE80; opacity: 0; transition: opacity .3s .4s; flex: none; } .adv-file:not(.is-scanning) .adv-file-check { opacity: 1; }
++.adv-file.is-scanning::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(245,185,74,.22), transparent); animation: advScan 1s ease-in-out infinite; }
++.adv-note { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 13px; color: #4ADE80; }
++.adv-searches { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
++.adv-search { display: flex; gap: 12px; padding: 12px; border-radius: 11px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); transition: border-color .3s, background .3s; font-size: 13.5px; } .adv-search strong { color: #fff; font-size: 14px; display: block; }
++.adv-search.is-active { border-color: rgba(245,185,74,.6); background: rgba(245,185,74,.06); } .adv-search.is-done { border-color: rgba(74,222,128,.35); } .adv-search.is-failed { border-color: rgba(251,146,60,.5); } .adv-search.is-idle { opacity: .55; }
++.adv-search-icon { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #1E293B; color: #94A3B8; } .is-active > .adv-search-icon { color: #F5B94A; } .is-done > .adv-search-icon { background: #4ADE80; color: #0F172A; animation: advPop .4s both; } .is-failed > .adv-search-icon { background: #FB923C; color: #0F172A; }
++.adv-ping { position: absolute; inset: 0; border-radius: 50%; border: 2px solid #F5B94A; animation: advPing 1.4s ease-out infinite; }
++.adv-query { margin: 4px 0 0; color: #94A3B8; font-size: 12.5px; line-height: 1.5; font-style: italic; } .adv-query.is-muted { font-style: normal; }
++.adv-caret { display: inline-block; width: 7px; height: 14px; margin-left: 2px; vertical-align: -2px; background: #F5B94A; animation: advBlink .8s steps(1) infinite; }
++.adv-failed { color: #FDBA74; font-size: 12.5px; margin: 6px 0 0; }
++.adv-domains { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
++.adv-domain { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 99px; background: rgba(255,255,255,.08); color: #E2E8F0; font-size: 12px; animation: advPop .4s var(--a-ease) both; max-width: 100%; overflow-wrap: anywhere; }
++.adv-domain b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; color: #0F172A; font-size: 10px; flex: none; } .adv-more { padding-left: 10px; color: #94A3B8; }
++.adv-log { list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; display: grid; gap: 7px; align-content: start; font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
++.adv-log li { display: flex; gap: 8px; align-items: baseline; animation: advRise .3s var(--a-ease) both; color: #CBD5E1; } .adv-log time { color: #64748B; flex: none; } .adv-log svg { flex: none; align-self: center; }
++.adv-log .is-search svg { color: #7DD3FC; } .adv-log .is-found svg, .adv-log .is-read svg { color: #4ADE80; } .adv-log .is-write svg { color: #F5B94A; } .adv-log .is-warn { color: #FDBA74; } .adv-log-empty { color: #64748B !important; }
++.adv-compose { opacity: .65; transition: opacity .4s; } .adv-compose.is-on { opacity: 1; border-color: rgba(245,185,74,.5); }
++.adv-skeletons { display: grid; gap: 10px; }
++.adv-skel { display: flex; gap: 12px; padding: 10px; border-radius: 10px; background: rgba(255,255,255,.04); } .adv-skel > div { flex: 1; display: grid; gap: 7px; align-content: center; }
++.adv-skel i { display: block; height: 8px; border-radius: 6px; background: linear-gradient(90deg, rgba(255,255,255,.07) 30%, rgba(255,255,255,.18) 50%, rgba(255,255,255,.07) 70%); background-size: 240% 100%; } .adv-compose.is-on .adv-skel i { animation: advShimmer 1.6s linear infinite; }
++.adv-skel-rank { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #1E293B; color: #94A3B8; font-weight: 800; font-size: 13px; } .adv-compose.is-on .adv-skel-rank { color: #F5B94A; }
++.adv-compose-text { margin: 12px 0 0; font-size: 13px; color: #94A3B8; } .adv-compose.is-on .adv-compose-text { color: #F5B94A; }
++
++/* ============ REPORT ============ */
++.adv-report { display: grid; gap: 22px; }
++.adv-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
++.adv-stat { display: flex; flex-direction: column; gap: 2px; padding: 16px 18px; border-radius: 14px; background: #fff; border: 1px solid var(--a-line); animation: advRise .5s var(--a-ease) both; } .adv-stat svg { color: var(--a-gold); margin-bottom: 4px; } .adv-stat strong { font-size: 32px; line-height: 1; color: var(--a-ink); font-variant-numeric: tabular-nums; } .adv-stat span { font-size: 13px; color: var(--muted); font-weight: 600; }
++.adv-card { background: #fff; border: 1px solid var(--a-line); border-radius: 16px; padding: 22px; animation: advRise .5s var(--a-ease) both; } .adv-card h2 { font-size: 22px; }
++.adv-overview > p { font-size: 17px; line-height: 1.7; margin: 8px 0 0; } .adv-overview h3 { margin: 20px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-family: var(--font); }
++.adv-findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .adv-findings li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--soft); animation: advRise .5s var(--a-ease) both; } .adv-findings li span { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--a-ink); color: #fff; font-size: 12px; font-weight: 800; }
++.adv-section-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; } .adv-section-head h2 { font-size: 22px; } .adv-section-head .adm-btn { gap: 7px; }
++.adv-link { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 4px 0; color: var(--a-terra); font-weight: 700; font-size: 14px; cursor: pointer; } .adv-link:hover { text-decoration: underline; }
++
++/* research timeline */
++.adv-timeline { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; }
++.adv-timeline > li { position: relative; display: flex; gap: 16px; padding-bottom: 22px; opacity: 0; animation: advRise .55s var(--a-ease) forwards; } .adv-timeline > li:last-child { padding-bottom: 0; }
++.adv-timeline > li:not(:last-child)::before { content: ''; position: absolute; left: 17px; top: 38px; bottom: 2px; width: 2px; background: repeating-linear-gradient(to bottom, #d8cfbd 0 4px, transparent 4px 8px); }
++.adv-node { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--a-ink); color: #F5B94A; } .adv-timeline h3 { font-size: 16px; margin: 6px 0 4px; font-family: var(--font); } .adv-timeline p { margin: 0 0 4px; font-size: 14.5px; }
++.adv-timeline .adv-query { color: var(--muted); display: flex; gap: 6px; align-items: flex-start; font-style: italic; } .adv-timeline .adv-query svg { flex: none; margin-top: 3px; } .adv-timeline .adv-domains { margin: 8px 0 4px; } .adv-timeline .adv-domain { background: var(--soft); color: var(--a-ink); border: 1px solid var(--a-line); } .adv-timeline .adv-failed { color: var(--a-warn); }
++.adv-notes { margin: 8px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--soft); border: 1px solid var(--a-line); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; max-height: 260px; overflow: auto; animation: advFade .3s both; }
++
++/* recommendations */
++.adv-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
++.adv-chips { display: flex; flex-wrap: wrap; gap: 6px; } .adv-chips button { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 99px; border: 1px solid #cfc6b4; background: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; color: var(--a-ink); transition: all .2s; } .adv-chips button b { font-size: 12px; opacity: .65; } .adv-chips button:hover:not(:disabled) { border-color: var(--a-ink); } .adv-chips button.is-on { background: var(--a-ink); border-color: var(--a-ink); color: #fff; } .adv-chips button:disabled { opacity: .4; cursor: not-allowed; }
++.adv-search-box { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 12px; border: 1px solid #c1cadb; border-radius: 99px; background: #fff; color: var(--muted); } .adv-search-box input { border: 0; outline: 0; background: none; padding: 9px 0; width: 170px; font-size: 14px; } .adv-search-box:focus-within { border-color: var(--a-ink); box-shadow: 0 0 0 3px rgba(15,23,42,.1); }
++.adv-sort { width: auto; }
++.adv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
++.adv-rec { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--a-line); border-top: 4px solid #cbd5e1; border-radius: 16px; overflow: hidden; animation: advRise .5s var(--a-ease) both; transition: transform .25s var(--a-ease), box-shadow .25s; } .adv-rec:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgba(15,23,42,.12); }
++.adv-rec.is-high { border-top-color: #22C55E; } .adv-rec.is-medium { border-top-color: #F5B94A; } .adv-rec.is-low { border-top-color: #F87171; }
++.adv-rec-main { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 18px 8px; text-align: left; background: none; border: 0; cursor: pointer; color: inherit; } .adv-rec-main:focus-visible { outline-offset: -3px; }
++.adv-rec-top { display: flex; justify-content: space-between; align-items: center; } .adv-rank { font-weight: 800; font-size: 13px; color: var(--muted); letter-spacing: .06em; }
++.adv-rec h3 { font-size: 19px; line-height: 1.25; } .adv-rec-sum { margin: 0; color: #3b4558; font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
++.adv-origin { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--a-terra); text-transform: uppercase; letter-spacing: .05em; }
++.adv-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); } .adv-facts span { display: inline-flex; align-items: center; gap: 5px; }
++.adv-meters { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: auto; padding-top: 4px; } .adv-meters.is-wide { margin-top: 20px; }
++.adv-meter { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--muted); } .adv-meter i { display: inline-flex; gap: 3px; } .adv-meter b { width: 16px; height: 6px; border-radius: 4px; background: #e5e7eb; } .adv-meter em { font-style: normal; text-transform: capitalize; }
++.adv-meter.is-high b.on { background: #22C55E; } .adv-meter.is-medium b.on { background: #F5B94A; } .adv-meter.is-low b.on { background: #F87171; } .adv-meter.is-high em { color: var(--a-ok); } .adv-meter.is-medium em { color: var(--a-warn); } .adv-meter.is-low em { color: var(--a-bad); }
++.adv-rec footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px 16px; }
++.adv-ring { width: 54px; height: 54px; flex: none; } .adv-ring-bg { fill: none; stroke: #ece6da; stroke-width: 5; } .adv-ring-fg { fill: none; stroke: var(--a-terra); stroke-width: 5; stroke-linecap: round; animation: advRing 1.1s var(--a-ease) both; } .adv-ring text { font: 800 16px var(--font); fill: var(--a-ink); }
++
++/* detail drawer */
++.adv-drawer-wrap { position: fixed; inset: 0; z-index: 120; background: rgba(8,15,35,.55); backdrop-filter: blur(2px); display: flex; justify-content: flex-end; animation: advFade .25s both; }
++.adv-drawer { width: min(640px, 100%); height: 100%; background: #fff; display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(8,15,35,.3); animation: advSlide .35s var(--a-ease) both; }
++.adv-drawer > header { padding: 16px 22px 0; border-bottom: 1px solid var(--a-line); background: var(--soft); }
++.adv-drawer-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--muted); } .adv-close { margin-left: auto; }
++.adv-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cfc6b4; background: #fff; cursor: pointer; color: var(--a-ink); } .adv-icon:hover:not(:disabled) { background: var(--a-ink); color: #fff; } .adv-icon:disabled { opacity: .35; cursor: not-allowed; }
++.adv-drawer-title { display: flex; gap: 14px; align-items: flex-start; } .adv-drawer-title h2 { font-size: 24px; margin: 4px 0; }
++.adv-tabs { display: flex; gap: 4px; margin-top: 14px; overflow-x: auto; } .adv-tabs button { padding: 10px 14px; border: 0; background: none; font-weight: 700; font-size: 14px; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; } .adv-tabs button.is-on { color: var(--a-ink); border-bottom-color: var(--a-terra); }
++.adv-drawer-body { flex: 1; overflow-y: auto; padding: 22px; animation: advFade .3s both; } .adv-drawer-body h4 { margin: 22px 0 8px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-family: var(--font); } .adv-drawer-body h4:first-child { margin-top: 0; } .adv-drawer-body p { margin: 0 0 10px; }
++.adv-lead { font-size: 18px; font-weight: 600; line-height: 1.55; }
++.adv-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 16px 0 6px; } .adv-stats > div { padding: 12px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--a-line); display: grid; gap: 2px; } .adv-stats svg { color: var(--a-gold); } .adv-stats small { color: var(--muted); font-weight: 600; font-size: 12px; } .adv-stats strong { font-size: 14.5px; line-height: 1.35; }
++.adv-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; } .adv-list li { padding-left: 4px; } .adv-list.is-steps { list-style: none; padding: 0; counter-reset: s; } .adv-list.is-steps li { counter-increment: s; display: flex; gap: 12px; padding: 10px 12px; background: var(--soft); border-radius: 10px; } .adv-list.is-steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--a-ink); color: #fff; font-size: 12px; font-weight: 800; }
++.adv-warn { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 14px; } .adv-warn svg { flex: none; margin-top: 2px; }
++.adv-drawer > footer { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 22px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--a-line); background: #fff; }
++
++/* proposal reviews */
++.adv-reviews { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
++.adv-reviews > li { border: 1px solid var(--a-line); border-radius: 12px; overflow: hidden; animation: advRise .45s var(--a-ease) both; } .adv-reviews > li.is-open { border-color: #b9ad97; box-shadow: var(--shadow-sm); }
++.adv-reviews > li > button { width: 100%; display: grid; grid-template-columns: auto 1fr minmax(110px, 160px) auto; gap: 12px; align-items: center; padding: 13px 16px; text-align: left; background: #fff; border: 0; cursor: pointer; } .adv-reviews > li > button:hover { background: var(--soft); } .adv-reviews strong { overflow-wrap: anywhere; }
++.adv-verdict { padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 800; background: #e9ecf3; } .adv-verdict.is-recommend { background: #DCFCE7; color: #166534; } .adv-verdict.is-consider { background: #FEF3C7; color: #92400E; } .adv-verdict.is-hold { background: #FEE2E2; color: #991B1B; }
++.adv-score { display: flex; align-items: center; gap: 8px; } .adv-score i { flex: 1; height: 8px; border-radius: 6px; background: #ece6da; position: relative; overflow: hidden; } .adv-score i::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 6px; background: var(--a-terra); animation: advGrow .9s var(--a-ease) both; } .adv-score b { font-size: 13px; font-variant-numeric: tabular-nums; }
++.adv-chev { transition: transform .25s; color: var(--muted); } .is-open .adv-chev { transform: rotate(180deg); }
++.adv-review-body { padding: 4px 18px 16px 18px; animation: advFade .3s both; } .adv-review-body h4 { margin: 14px 0 6px; font-size: 12.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-family: var(--font); } .adv-review-body p { margin: 8px 0 0; }
++.adv-caveats { padding: 18px 22px; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 14px; } .adv-caveats h3 { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font-family: var(--font); } .adv-caveats p { margin: 12px 0 0; font-size: 14px; color: #78350F; }
++.adv-src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 8px; } .adv-src { padding: 12px 14px; border-radius: 12px; background: var(--soft); border: 1px solid var(--a-line); } .adv-src .adv-domain { background: #fff; color: var(--a-ink); border: 1px solid var(--a-line); } .adv-src ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13.5px; } .adv-src a { color: #1d4ed8; overflow-wrap: anywhere; } .adv-src a:hover { text-decoration: underline; }
++
++@media (max-width: 860px) {
++  .adv-live-grid { grid-template-columns: 1fr; } .adv-actions { margin-left: 0; width: 100%; } .adv-actions .adm-btn { flex: 1; }
++  .adv-steps { grid-template-columns: 1fr; gap: 12px; } .adv-steps::before, .adv-steps::after { display: none; }
++  .adv-search-box { margin-left: 0; width: 100%; } .adv-search-box input { width: 100%; } .adv-sort { width: 100%; }
++  .adv-grid { grid-template-columns: 1fr; } .adv-reviews > li > button { grid-template-columns: 1fr auto; } .adv-reviews .adv-verdict { justify-self: start; } .adv-score { grid-column: 1 / -1; grid-row: 3; }
++  .adv-drawer-wrap { align-items: flex-end; } .adv-drawer { width: 100%; height: 94svh; border-radius: 18px 18px 0 0; animation-name: advRise; } .adv-drawer-title h2 { font-size: 21px; }
++}
++@media print {
++  .adv-bar, .adv-rec footer, .adv-toolbar, .adv-trail .adm-btn, .adv-drawer-wrap { display: none !important; }
++  .adv-rec, .adv-card, .adv-reviews > li { break-inside: avoid; animation: none; } .adv-grid { grid-template-columns: 1fr; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .adv *, .adv-drawer-wrap, .adv-drawer { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition: none !important; }
++  .adv-timeline > li { opacity: 1; }
++}
+diff --git a/lib/ai-advisor.ts b/lib/ai-advisor.ts
+index 6a2958b..1db826e 100644
+--- a/lib/ai-advisor.ts
++++ b/lib/ai-advisor.ts
+@@ -10,12 +10,14 @@ export type Recommendation = {
+   priority: number; feasibility: 'high' | 'medium' | 'low'; confidence: 'high' | 'medium' | 'low'; evidence: string[]
+ }
+ export type ProposalReview = { proposalId: string; title: string; verdict: 'recommend' | 'consider' | 'hold'; score: number; reasoning: string; improvements: string[] }
+-export type Report = { overview: string; keyFindings: string[]; recommendations: Recommendation[]; proposalReviews: ProposalReview[]; caveats: string[] }
+ export type Source = { title: string; url: string }
++/** What the AI looked up for one research topic. Saved with the report so the research can be replayed later. */
++export type ResearchTrail = { topic: string; label: string; question: string; ok: boolean; notes: string; sources: Source[] }
++export type Report = { overview: string; keyFindings: string[]; recommendations: Recommendation[]; proposalReviews: ProposalReview[]; caveats: string[]; research?: ResearchTrail[] }
+ export type AdvisorEvent =
+   | { type: 'context'; projects: string[]; proposals: string[]; communities: number }
+-  | { type: 'research-start'; topic: string; label: string }
+-  | { type: 'research-done'; topic: string; label: string; ok: boolean; count: number; sources: string[] }
++  | { type: 'research-start'; topic: string; label: string; question: string }
++  | { type: 'research-done'; topic: string; label: string; ok: boolean; count: number; sources: string[]; domains: string[] }
+   | { type: 'writing'; attempt: number }
+ const topicLabels: Record<string, string> = { needs: 'Documented needs by sector', context: 'Conditions in your communities', funding: 'Government and donor priorities, cost benchmarks' }
+ 
+@@ -58,7 +60,8 @@ async function loadContext() {
+ }
+ 
+ async function research(topic: string, prompt: string, emit: (e: AdvisorEvent) => void) {
+-  emit({ type: 'research-start', topic, label: topicLabels[topic] })
++  const question = clip(prompt, 230)
++  emit({ type: 'research-start', topic, label: topicLabels[topic], question })
+   let quota = false
+   const result = await generate({
+     tools: { google_search: google.tools.googleSearch({}) },
+@@ -68,8 +71,9 @@ async function research(topic: string, prompt: string, emit: (e: AdvisorEvent) =
+     abortSignal: AbortSignal.timeout(32_000),
+   }).catch((error) => { quota = isQuotaError(error); console.warn(`[ai-advisor] research "${topic}" failed: ${describeError(error)}`); return null })
+   const sources: Source[] = (result?.sources ?? []).flatMap((s: any) => (s?.sourceType === 'url' && typeof s.url === 'string' ? [{ title: clip(s.title, 140) || new URL(s.url).hostname, url: s.url }] : []))
+-  emit({ type: 'research-done', topic, label: topicLabels[topic], ok: Boolean(result?.text?.trim()), count: sources.length, sources: sources.slice(0, 6).map((s) => clip(s.title, 32)) })
+-  return { topic, ok: Boolean(result?.text?.trim()), quota, notes: result?.text?.trim() || '(no research results for this topic)', sources }
++  const domains = sources.slice(0, 6).map((s) => { try { return new URL(s.url).hostname.replace(/^www\./, '') } catch { return '' } })
++  emit({ type: 'research-done', topic, label: topicLabels[topic], ok: Boolean(result?.text?.trim()), count: sources.length, sources: sources.slice(0, 6).map((s) => clip(s.title, 40)), domains })
++  return { topic, question, ok: Boolean(result?.text?.trim()), quota, notes: result?.text?.trim() || '(no research results for this topic)', sources }
+ }
+ 
+ /** Parses the model's JSON, tolerating code fences, trailing commas and raw line breaks inside the object. */
+@@ -141,5 +145,6 @@ Return ONLY one JSON object, with no markdown fences, in exactly this shape:
+     }
+   }
+   if (!report) throw new Error('The AI could not produce a usable report. Please try again.')
+-  return { report, sources, inputCounts: { projects: done.length, proposals: props.length, communities: comms.length, sources: sources.length } }
++  const trail: ResearchTrail[] = findings.map((f) => ({ topic: f.topic, label: topicLabels[f.topic] ?? f.topic, question: f.question, ok: f.ok, notes: f.ok ? f.notes.slice(0, 1600) : '', sources: f.sources.slice(0, 8) }))
++  return { report: { ...report, research: trail }, sources, inputCounts: { projects: done.length, proposals: props.length, communities: comms.length, sources: sources.length } }
+ }
