@@ -619,7 +619,7 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
 .btn-line { background: transparent; border-color: var(--navy); color: var(--navy); }
 .btn-line:hover:not([disabled]) { border-color: var(--gold-line); box-shadow: inset 0 -3px 0 var(--gold-line); }
 .hero-clean .hero-trust { gap: 8px 28px; margin-top: 36px; color: var(--navy); font-weight: 500; }
-.hero-clean .hero-trust li::before { width: 16px; height: 2px; border-radius: 0; background: var(--gold-line); transform: rotate(-12deg); }
+.hero-clean .hero-trust li::before { width: 16px; height: 2px; border-radius: 0; background: var(--gold-line); transform: rotate(-12deg); animation: none; box-shadow: none; }
 .hero-clean .hero-link { color: var(--navy); text-decoration-color: var(--gold-line); text-decoration-thickness: 2px; }
 .hero-clean .hero-link:hover { text-decoration-color: var(--navy); }
 
@@ -664,3 +664,39 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
 .section-head h2::after { height: 3px; width: 44px; border-radius: 2px; background: var(--gold-line); }
 .section-head[style*="center"] h2::after { margin-left: -22px; }
 .focus-card::before { background: conic-gradient(from var(--a), transparent 0 55%, var(--gold-line) 78%, #F6D98F 90%, transparent); }
+
+/* =====================================================================
+   Hero atmosphere: quiet, slow motion so the white never feels flat.
+   Soft gold + navy light drifts behind the page; faint hairlines at the
+   same slant as the main line sway; the photo breathes; a streak of light
+   runs down the gold line. Everything stops under prefers-reduced-motion.
+   ===================================================================== */
+.hero-clean { position: relative; isolation: isolate; }
+.hero-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-bg::before, .hero-bg::after { content: ''; position: absolute; border-radius: 50%; will-change: transform; }
+.hero-bg::before { width: 760px; height: 760px; right: -180px; top: -240px; background: radial-gradient(closest-side, rgba(245, 184, 46, .22), rgba(245, 184, 46, 0)); animation: driftA 22s ease-in-out infinite alternate; }
+.hero-bg::after { width: 820px; height: 820px; left: -300px; bottom: -420px; background: radial-gradient(closest-side, rgba(20, 34, 74, .09), rgba(20, 34, 74, 0)); animation: driftB 26s ease-in-out infinite alternate; }
+.hero-bg i { position: absolute; top: -10%; height: 120%; width: 1px; background: linear-gradient(180deg, transparent, rgba(224, 165, 38, .55) 30%, rgba(224, 165, 38, .55) 70%, transparent); rotate: 4deg; opacity: .5; animation: sway 14s ease-in-out infinite alternate; }
+.hero-bg i:nth-child(1) { left: 46%; }
+.hero-bg i:nth-child(2) { left: 52%; opacity: .3; animation-duration: 18s; animation-delay: -6s; }
+.hero-bg i:nth-child(3) { left: 94%; opacity: .35; animation-duration: 16s; animation-delay: -3s; }
+.hero-clean::after { content: ''; display: block !important; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; z-index: 1; background: linear-gradient(90deg, transparent, rgba(224, 165, 38, .6), transparent); }
+@keyframes driftA { to { transform: translate(-70px, 50px) scale(1.12); } }
+@keyframes driftB { to { transform: translate(90px, -40px) scale(1.08); } }
+@keyframes sway { to { transform: translateX(26px); } }
+.hero-clean .hero-photo img { animation: breathe 20s ease-in-out 1.8s infinite alternate; transform-origin: 70% 40%; }
+@keyframes breathe { to { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-bg::before, .hero-bg::after, .hero-bg i, .hero-clean .hero-photo img { animation: none; }
+  .hero-shine { display: none; }
+}
+
+/* --- below the hero: a little life, same language (gold, slanted, slow) --- */
+.focus-icon { transition: transform .35s var(--ease), background-color .35s; }
+.focus-card:hover .focus-icon { transform: translateY(-3px) rotate(-6deg); }
+.focus-card { transition: transform .35s var(--ease), box-shadow .35s; }
+.focus-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(20, 34, 74, .1); }
+.focus { background: linear-gradient(180deg, #fff 0%, #FCF8EE 100%); }
+.partner { transition: color .3s, transform .3s var(--ease); }
+.partner:hover { color: var(--navy); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .focus-card, .focus-icon, .partner { transition: none; } .focus-card:hover, .focus-card:hover .focus-icon, .partner:hover { transform: none; } }

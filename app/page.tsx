@@ -31,6 +31,7 @@ export default async function HomePage() {
   const latest = posts.filter((p) => p.id !== story?.id).slice(0, 3)
   return <PublicShell><main id="main">
     <section className="hero hero-split hero-clean">
+      <div className="hero-bg" aria-hidden="true"><i /><i /><i /></div>
       <div className="wrap hero-grid"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p>
         <h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1>
@@ -47,6 +48,10 @@ export default async function HomePage() {
         <svg className="hero-divider" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="heroLine" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="100"><stop offset="0" stopColor="#E0A526" stopOpacity="0" /><stop offset=".2" stopColor="#E0A526" /><stop offset=".8" stopColor="#E0A526" /><stop offset="1" stopColor="#E0A526" stopOpacity="0" /></linearGradient></defs>
           <line x1="8" y1="0" x2="0" y2="100" stroke="url(#heroLine)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          {/* A short pale streak of light that runs down the line every few seconds. */}
+          <linearGradient id="heroShine" gradientUnits="userSpaceOnUse" x1="0" y1="-30" x2="0" y2="0"><stop offset="0" stopColor="#FFF4CC" stopOpacity="0" /><stop offset=".5" stopColor="#FFF4CC" stopOpacity=".95" /><stop offset="1" stopColor="#FFF4CC" stopOpacity="0" />
+            <animate attributeName="y1" values="-30;100;100" keyTimes="0;.5;1" dur="7s" begin="1.6s" repeatCount="indefinite" /><animate attributeName="y2" values="0;130;130" keyTimes="0;.5;1" dur="7s" begin="1.6s" repeatCount="indefinite" /></linearGradient>
+          <line className="hero-shine" x1="8" y1="0" x2="0" y2="100" stroke="url(#heroShine)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
         </svg>
         <span className="hero-line-m" aria-hidden="true" />
         <div className="hero-photo"><Image src="/uncon-image.png" alt="Smiling students at a UNCON-supported school" fill priority sizes="(max-width: 860px) 100vw, 520px" />
