@@ -175,6 +175,6 @@ export async function POST(request: Request, context: { params: Promise<{ resour
     const chunks = splitIntoChunks(text)
     const embeddings = await createEmbeddings(chunks)
     await db.insert(knowledgeEntries).values({ id: randomUUID(), title, sourceType, sourceUrl, content: text, chunks, embeddings, enabled: true, userId: 'site-admin', updatedAt: new Date() })
-    return NextResponse.json({ message: `Imported ${chunks.length} text passages. ${embeddings.length ? 'Gemini embeddings are ready for semantic search.' : 'Embeddings are not available (missing or failing Google AI key), so keyword search will be used. Re-save the entry later to retry.'}` }, { status: 201 })
+    return NextResponse.json({ message: `Imported ${chunks.length} text passages. ${embeddings.length ? 'Mistral embeddings are ready for semantic search.' : 'Embeddings are not available (missing or failing Mistral API key), so keyword search will be used. Re-save the entry later to retry.'}` }, { status: 201 })
   } catch { return fail('Unable to process this source. Try a smaller text-based file or public HTTPS page.', 400) }
 }

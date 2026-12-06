@@ -3,18 +3,25 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import type { AdvisorEvent, Recommendation, Report, Source } from '@/lib/ai-advisor'
+import type { AdvisorEvent, Proposal, Recommendation, Report, Resource, Source } from '@/lib/ai-advisor'
 import { AdvisorLive, emptyLive, type LiveState } from '@/components/admin/advisor-live'
 
 export type ReportRow = { id: string; model: string; report: Report; sources: Source[]; inputCounts: Record<string, number>; createdAt: string }
 const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 const verdictLabel = { recommend: 'Recommend', consider: 'Consider', hold: 'Hold' } as const
 
+function proposalText(p: Proposal) {
+  const L = (items: string[]) => items.map((i) => `- ${i}`).join('\n')
+  return ['#### Full proposal', `**Executive summary**\n\n${p.executiveSummary}`, `**Background**\n\n${p.background}`, `**Problem statement**\n\n${p.problemStatement}`, `**Goal:** ${p.goal}`, '**Objectives**', L(p.objectives), '**Methodology**', L(p.methodology),
+    '**Work plan**', p.workplan.map((w) => `- ${w.phase} (${w.period}): ${w.activities.join('; ')}`).join('\n'), '**Budget (USD, estimates)**', p.budget.map((b) => `- ${b.item}: $${b.usd.toLocaleString('en-US')}${b.note ? ` (${b.note})` : ''}`).join('\n'), `**Total:** $${p.budgetTotalUsd.toLocaleString('en-US')}`,
+    '**Monitoring and evaluation**', L(p.monitoring), `**Sustainability**\n\n${p.sustainability}`, '**Risks and mitigation**', p.risks.map((r) => `- ${r.risk}: ${r.mitigation}`).join('\n'), '**Partners**', L(p.partners)].join('\n\n')
+}
+
 function toMarkdown(row: ReportRow) {
   const r = row.report
   const L = (items: string[]) => items.map((i) => `- ${i}`).join('\n')
   return [`# UNCON AI project advisor (${when(row.createdAt)})`, r.overview, '## Key findings', L(r.keyFindings),
-    '## Recommended projects', ...r.recommendations.map((x, i) => [`### ${i + 1}. ${x.title} (priority ${x.priority}/10)`, `${x.focusArea} · ${x.location} · Budget ${x.budgetUsd} · ${x.timeline}`, x.summary, `**Why now:** ${x.whyNow}`, '**Evidence**', L(x.evidence), '**Objectives**', L(x.objectives), '**Activities**', L(x.activities), '**Risks**', L(x.risks), '**Success measures**', L(x.successMeasures)].join('\n\n')),
+    '## Recommended projects', ...r.recommendations.map((x, i) => [`### ${i + 1}. ${x.title} (priority ${x.priority}/10)`, `${x.focusArea} · ${x.location} · Budget ${x.budgetUsd} · ${x.timeline}`, x.summary, `**Why now:** ${x.whyNow}`, '**Evidence**', L(x.evidence), '**Objectives**', L(x.objectives), '**Activities**', L(x.activities), '**Risks**', L(x.risks), '**Success measures**', L(x.successMeasures), '**Resources**', L((x.resources ?? []).map((q) => `${q.name} (${q.type})${q.url ? ` ${q.url}` : ''}: ${q.why}`)), x.proposal ? proposalText(x.proposal) : ''].filter(Boolean).join('\n\n')),
     '## Proposal reviews', ...r.proposalReviews.map((p) => `### ${p.title}: ${verdictLabel[p.verdict]} (${p.score}/10)\n\n${p.reasoning}\n\n${L(p.improvements)}`),
     '## Caveats', L(r.caveats), '## Sources', row.sources.map((s) => `- [${s.title}](${s.url})`).join('\n')].join('\n\n')
 }
@@ -24,6 +31,17 @@ function Bullets({ title, items }: { title: string; items: string[] }) { return 
 function Card({ rec, rank, reportId, index }: { rec: Recommendation; rank: number; reportId: string; index: number }) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle')
   const [draftId, setDraftId] = useState('')
+  const [proposal, setProposal] = useState<Proposal | undefined>(rec.proposal)
+  const [resources, setResources] = useState<Resource[]>(rec.resources ?? [])
+  const [pState, setPState] = useState<'idle' | 'busy' | 'error'>('idle')
+  const [pError, setPError] = useState('')
+  async function writeProposal() {
+    setPState('busy'); setPError('')
+    const res = await fetch('/api/admin/ai-recommendations/proposal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId, index }) })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) { setPError(data.error || 'Could not write the proposal.'); setPState('error'); return }
+    setProposal(data.proposal); setResources(data.resources); setPState('idle')
+  }
   async function draft() {
     setState('busy')
     const res = await fetch('/api/admin/ai-recommendations/draft', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reportId, index }) })
@@ -38,6 +56,16 @@ function Card({ rec, rank, reportId, index }: { rec: Recommendation; rank: numbe
     <Bullets title="Evidence from research" items={rec.evidence} />
     <div className="ai-cols"><Bullets title="Objectives" items={rec.objectives} /><Bullets title="Key activities" items={rec.activities} /></div>
     <div className="ai-cols"><Bullets title="Risks to plan for" items={rec.risks} /><Bullets title="How to measure success" items={rec.successMeasures} /></div>
+    {resources.length > 0 && <div className="ai-block"><h4>Resources and Nepali sources</h4><ul>{resources.map((q, k) => <li key={k}>{q.url ? <a href={q.url} target="_blank" rel="noopener noreferrer">{q.name}</a> : q.name} <span className="adm-hint">({q.type}) {q.why}</span></li>)}</ul></div>}
+    {proposal ? <details className="ai-block ai-proposal" open><summary><h4 style={{ display: 'inline' }}>Full proposal</h4></summary>
+      <p>{proposal.executiveSummary}</p><h5>Background</h5><p>{proposal.background}</p><h5>Problem statement</h5><p>{proposal.problemStatement}</p><h5>Goal</h5><p>{proposal.goal}</p>
+      <Bullets title="Objectives" items={proposal.objectives} /><Bullets title="Methodology" items={proposal.methodology} />
+      <h5>Work plan</h5><ul>{proposal.workplan.map((w, k) => <li key={k}><strong>{w.phase}</strong> ({w.period}): {w.activities.join('; ')}</li>)}</ul>
+      <h5>Budget (USD, estimates)</h5><ul>{proposal.budget.map((b, k) => <li key={k}>{b.item}: ${b.usd.toLocaleString('en-US')}{b.note ? ` — ${b.note}` : ''}</li>)}<li><strong>Total: ${proposal.budgetTotalUsd.toLocaleString('en-US')}</strong></li></ul>
+      <Bullets title="Monitoring and evaluation" items={proposal.monitoring} /><h5>Sustainability</h5><p>{proposal.sustainability}</p>
+      <h5>Risks and mitigation</h5><ul>{proposal.risks.map((x, k) => <li key={k}>{x.risk}: {x.mitigation}</li>)}</ul><Bullets title="Partners" items={proposal.partners} />
+      <button type="button" className="adm-btn" onClick={() => navigator.clipboard.writeText(proposalText(proposal))}>Copy proposal</button></details>
+      : <div className="ai-block"><button type="button" className="adm-btn adm-btn-primary" onClick={writeProposal} disabled={pState === 'busy'}>{pState === 'busy' ? 'Researching and writing… (up to 2 minutes)' : 'Write full proposal'}</button>{pError && <span className="adm-error"> {pError}</span>}</div>}
     {rec.beneficiaries && <p className="adm-hint">Who benefits: {rec.beneficiaries}</p>}
     <footer>{state === 'done' ? <Link className="adm-btn adm-btn-primary" href={`/admin/projects/${draftId}`}>Open the draft project →</Link> : <button type="button" className="adm-btn" onClick={draft} disabled={state === 'busy'}>{state === 'busy' ? 'Creating…' : 'Create draft project'}</button>}{state === 'error' && <span className="adm-error">Could not create the draft.</span>}<span className="adm-hint">Drafts stay unpublished until you publish them.</span></footer>
   </article>
@@ -106,7 +134,7 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
     {error && <p className="adm-error" role="alert">{error}</p>}
     {!row && !busy && <div className="adm-empty"><p>No reports yet. Click “Generate recommendations” to have the AI review your proposals and past projects and research Nepal.</p></div>}
     {row && <div className="ai-report">
-      <p className="adm-hint">Generated {when(row.createdAt)} · based on {row.inputCounts.projects ?? 0} projects, {row.inputCounts.proposals ?? 0} proposals and {row.inputCounts.sources ?? row.sources.length} web sources · model {row.model}</p>
+      <p className="adm-hint">Generated {when(row.createdAt)} · based on {row.inputCounts.projects ?? 0} projects, {row.inputCounts.proposals ?? 0} proposals and {row.inputCounts.sources ?? row.sources.length} web sources · model {row.model}{row.inputCounts.tokensIn ? ` · ${(row.inputCounts.tokensIn + (row.inputCounts.tokensOut ?? 0)).toLocaleString('en-US')} tokens used` : ''}</p>
       <section className="ai-overview"><h2>Overview</h2><p>{row.report.overview}</p>{row.report.keyFindings.length > 0 && <ul>{row.report.keyFindings.map((f, i) => <li key={i}>{f}</li>)}</ul>}</section>
       <h2 className="adm-h2">Recommended projects</h2>
       <div className="ai-cards">{row.report.recommendations.map((r, i) => <Card key={`${row.id}-${i}`} rec={r} rank={i + 1} reportId={row.id} index={i} />)}</div>

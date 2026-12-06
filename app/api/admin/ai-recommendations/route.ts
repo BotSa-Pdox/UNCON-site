@@ -4,14 +4,15 @@ import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { aiRecommendations } from '@/lib/db/schema'
 import { advisorModel, generateReport } from '@/lib/ai-advisor'
+import { mistralConfigured } from '@/lib/mistral'
 import { fail, isAdmin } from '@/lib/api'
 import { enforceKeyLimit } from '@/lib/rate-limit'
 
-export const maxDuration = 60
+export const maxDuration = 300
 
 export async function POST() {
   if (!await isAdmin()) return fail('Please sign in as the site administrator.', 401)
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) return fail('Add GOOGLE_GENERATIVE_AI_API_KEY to the server settings to use the AI advisor.', 503)
+  if (!mistralConfigured()) return fail('Add MISTRAL_API_KEY to the server settings to use the AI advisor.', 503)
   if (!await enforceKeyLimit('ai-advisor', 'admin', 6, 3600)) return fail('You have generated several reports in the last hour. Please try again later.', 429)
   // Stream progress as newline-delimited JSON so the admin page can show what the AI is doing.
   const enc = new TextEncoder()

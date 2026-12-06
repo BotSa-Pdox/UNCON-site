@@ -10,10 +10,11 @@
     "db:setup": "node scripts/db-setup.mjs",
     "predev": "node scripts/db-setup.mjs --soft",
     "prebuild": "node scripts/db-setup.mjs --soft",
-    "db:import-legacy": "node scripts/import-legacy-content.mjs"
+    "db:import-legacy": "node scripts/import-legacy-content.mjs",
+    "kb:reembed": "node scripts/reembed-knowledge.mjs"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.128",
+    "@ai-sdk/mistral": "^4.0.95",
     "@base-ui/react": "^1.5.0",
     "@tiptap/extension-image": "^3.35.1",
     "@tiptap/extension-link": "^3.35.1",
