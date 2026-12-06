@@ -700,3 +700,39 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
 .partner { transition: color .3s, transform .3s var(--ease); }
 .partner:hover { color: var(--navy); transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .focus-card, .focus-icon, .partner { transition: none; } .focus-card:hover, .focus-card:hover .focus-icon, .partner:hover { transform: none; } }
+
+/* =====================================================================
+   Hero logo watermark + quiet interactions.
+   The AVIF is already transparent; two stacked layers of it share one box:
+   ::before is the faint resting mark, ::after is the same mark at higher
+   strength, masked to a soft circle that follows the pointer (set in px by
+   components/hero-logo.tsx). Nothing here uses pointer-events.
+   ===================================================================== */
+.hero-logo { --size: min(640px, 90vw); --ox: 0px;
+  position: absolute; z-index: 0; pointer-events: none;
+  top: 50%; left: max(-20px, calc((100% - var(--wrap)) / 2 + 70px)); width: var(--size); aspect-ratio: 182 / 154;
+  translate: calc(var(--ox) + var(--px, 0) * 16px) calc(-50% + var(--py, 0) * 12px);
+  rotate: calc(var(--px, 0) * 2.5deg);
+  animation: logoIn 1.6s .25s var(--ease) both; }
+.hero-logo::before, .hero-logo::after { content: ''; position: absolute; inset: 0; background: url('/Uncon-background.png') center / contain no-repeat; filter: blur(.5px); }
+.hero-logo::before { opacity: .075; }
+.hero-logo::after { opacity: 0; transition: opacity .5s ease;
+  -webkit-mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.55) 45%, transparent 100%);
+  mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.55) 45%, transparent 100%); }
+.hero-logo[data-live='1']::after { opacity: .3; }
+@keyframes logoIn { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
+
+/* headline: each word lifts when the pointer passes (uses `translate`, since the entrance animation owns `transform`) */
+.hero-clean h1 .word { transition: translate .35s var(--ease), color .35s ease; }
+.hero-clean h1 .word:hover { translate: 0 -.07em; color: var(--gold-ink); }
+/* primary button: arrow nudges forward */
+.btn-navy svg { transition: translate .25s var(--ease); }
+.btn-navy:hover svg, .btn-navy:focus-visible svg { translate: 4px 0; }
+
+@media (max-width: 860px) {
+  .hero-logo { --ox: -50%; left: 50%; top: 34%; --size: min(520px, 96vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-logo { animation: none; translate: var(--ox) -50%; rotate: none; }
+  .hero-clean h1 .word, .btn-navy svg { transition: none; }
+}

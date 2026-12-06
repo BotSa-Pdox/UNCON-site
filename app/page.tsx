@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
 import { Wind } from '@/components/wind'
+import { HeroLogo } from '@/components/hero-logo'
 import { CountUp } from '@/components/count-up'
 import { ChatLoader } from '@/components/chat-loader'
 import { PostCard } from '@/components/post-card'
@@ -32,6 +33,7 @@ export default async function HomePage() {
   return <PublicShell><main id="main">
     <section className="hero hero-split hero-clean">
       <div className="hero-bg" aria-hidden="true"><i /><i /><i /></div>
+      <HeroLogo />
       <div className="wrap hero-grid"><div className="hero-inner">
         <p className="eyebrow">{copy.eyebrow}</p>
         <h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1>

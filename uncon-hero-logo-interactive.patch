@@ -1,0 +1,132 @@
+diff --git a/app/globals.css b/app/globals.css
+index 25dcd73..559a937 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -700,3 +700,39 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
+ .partner { transition: color .3s, transform .3s var(--ease); }
+ .partner:hover { color: var(--navy); transform: translateY(-2px); }
+ @media (prefers-reduced-motion: reduce) { .focus-card, .focus-icon, .partner { transition: none; } .focus-card:hover, .focus-card:hover .focus-icon, .partner:hover { transform: none; } }
++
++/* =====================================================================
++   Hero logo watermark + quiet interactions.
++   The AVIF is already transparent; two stacked layers of it share one box:
++   ::before is the faint resting mark, ::after is the same mark at higher
++   strength, masked to a soft circle that follows the pointer (set in px by
++   components/hero-logo.tsx). Nothing here uses pointer-events.
++   ===================================================================== */
++.hero-logo { --size: min(640px, 90vw); --ox: 0px;
++  position: absolute; z-index: 0; pointer-events: none;
++  top: 50%; left: max(-20px, calc((100% - var(--wrap)) / 2 + 70px)); width: var(--size); aspect-ratio: 182 / 154;
++  translate: calc(var(--ox) + var(--px, 0) * 16px) calc(-50% + var(--py, 0) * 12px);
++  rotate: calc(var(--px, 0) * 2.5deg);
++  animation: logoIn 1.6s .25s var(--ease) both; }
++.hero-logo::before, .hero-logo::after { content: ''; position: absolute; inset: 0; background: url('/Uncon-background.avif') center / contain no-repeat; filter: blur(.5px); }
++.hero-logo::before { opacity: .075; }
++.hero-logo::after { opacity: 0; transition: opacity .5s ease;
++  -webkit-mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.55) 45%, transparent 100%);
++  mask-image: radial-gradient(circle 190px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.55) 45%, transparent 100%); }
++.hero-logo[data-live='1']::after { opacity: .3; }
++@keyframes logoIn { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
++
++/* headline: each word lifts when the pointer passes (uses `translate`, since the entrance animation owns `transform`) */
++.hero-clean h1 .word { transition: translate .35s var(--ease), color .35s ease; }
++.hero-clean h1 .word:hover { translate: 0 -.07em; color: var(--gold-ink); }
++/* primary button: arrow nudges forward */
++.btn-navy svg { transition: translate .25s var(--ease); }
++.btn-navy:hover svg, .btn-navy:focus-visible svg { translate: 4px 0; }
++
++@media (max-width: 860px) {
++  .hero-logo { --ox: -50%; left: 50%; top: 34%; --size: min(520px, 96vw); }
++}
++@media (prefers-reduced-motion: reduce) {
++  .hero-logo { animation: none; translate: var(--ox) -50%; rotate: none; }
++  .hero-clean h1 .word, .btn-navy svg { transition: none; }
++}
+diff --git a/app/page.tsx b/app/page.tsx
+index 989476d..aae970a 100644
+--- a/app/page.tsx
++++ b/app/page.tsx
+@@ -2,6 +2,7 @@ import Image from 'next/image'
+ import Link from 'next/link'
+ import { ArrowRight, GraduationCap, HandHeart, HeartPulse, Users, Utensils } from 'lucide-react'
+ import { Wind } from '@/components/wind'
++import { HeroLogo } from '@/components/hero-logo'
+ import { CountUp } from '@/components/count-up'
+ import { ChatLoader } from '@/components/chat-loader'
+ import { PostCard } from '@/components/post-card'
+@@ -32,6 +33,7 @@ export default async function HomePage() {
+   return <PublicShell><main id="main">
+     <section className="hero hero-split hero-clean">
+       <div className="hero-bg" aria-hidden="true"><i /><i /><i /></div>
++      <HeroLogo />
+       <div className="wrap hero-grid"><div className="hero-inner">
+         <p className="eyebrow">{copy.eyebrow}</p>
+         <h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1>
+diff --git a/components/hero-logo.tsx b/components/hero-logo.tsx
+new file mode 100644
+index 0000000..8bb79df
+--- /dev/null
++++ b/components/hero-logo.tsx
+@@ -0,0 +1,62 @@
++'use client'
++
++import { useEffect, useRef } from 'react'
++
++/**
++ * Faint UNCON mark behind the hero text. A pointer on the hero does two quiet things:
++ * the logo leans a few pixels toward it, and a soft spotlight reveals the mark at full strength.
++ * Touch devices and reduced-motion users just get the still, faint mark.
++ */
++export function HeroLogo() {
++  const ref = useRef<HTMLDivElement>(null)
++
++  useEffect(() => {
++    const el = ref.current
++    const host = el?.closest<HTMLElement>('.hero')
++    if (!el || !host) return
++    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
++
++    // target (t) and eased (c) pointer: mx/my in px inside the logo box, px/py in -1..1 across the hero
++    const t = { mx: 0, my: 0, px: 0, py: 0 }
++    const c = { ...t }
++    let raf = 0
++
++    const tick = () => {
++      let moving = false
++      for (const k of Object.keys(t) as (keyof typeof t)[]) {
++        const d = t[k] - c[k]
++        if (Math.abs(d) > 0.001) { c[k] += d * 0.12; moving = true } else c[k] = t[k]
++      }
++      el.style.setProperty('--mx', `${c.mx.toFixed(1)}px`)
++      el.style.setProperty('--my', `${c.my.toFixed(1)}px`)
++      el.style.setProperty('--px', c.px.toFixed(3))
++      el.style.setProperty('--py', c.py.toFixed(3))
++      raf = moving ? requestAnimationFrame(tick) : 0
++    }
++    const kick = () => { if (!raf) raf = requestAnimationFrame(tick) }
++
++    const onMove = (e: PointerEvent) => {
++      if (e.pointerType === 'touch') return
++      const h = host.getBoundingClientRect()
++      const l = el.getBoundingClientRect()
++      const first = el.dataset.live !== '1'
++      t.mx = e.clientX - l.left; t.my = e.clientY - l.top
++      t.px = ((e.clientX - h.left) / h.width) * 2 - 1
++      t.py = ((e.clientY - h.top) / h.height) * 2 - 1
++      if (first) { c.mx = t.mx; c.my = t.my } // spotlight appears under the cursor, not sliding in from a corner
++      el.dataset.live = '1'
++      kick()
++    }
++    const onLeave = () => { el.dataset.live = '0'; t.px = 0; t.py = 0; kick() }
++
++    host.addEventListener('pointermove', onMove)
++    host.addEventListener('pointerleave', onLeave)
++    return () => {
++      host.removeEventListener('pointermove', onMove)
++      host.removeEventListener('pointerleave', onLeave)
++      cancelAnimationFrame(raf)
++    }
++  }, [])
++
++  return <div ref={ref} className="hero-logo" aria-hidden="true" />
++}
