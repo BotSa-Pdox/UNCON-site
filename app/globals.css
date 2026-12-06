@@ -595,3 +595,72 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
 .proposal-thanks { align-items: center; text-align: center; gap: 12px; padding: 48px 28px; }
 .proposal-check { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #EAF1FF; color: #2563EB; animation: sunIn .6s var(--ease) both; }
 @media (max-width: 860px) { .proposal-layout { grid-template-columns: 1fr; } .proposal-aside { position: static; } }
+
+/* =====================================================================
+   Home page redesign: clean white hero, navy + gold, slanted glowing divider.
+   Palette: navy #14224A, gold #E0A526 (bright #F5B82E), gold ink #8A5A00 (text on white).
+   Everything below deliberately overrides the older hero rules above it.
+   ===================================================================== */
+:root { --navy: #14224A; --gold-line: #E0A526; --gold-bright: #F5B82E; --gold-ink: #8A5A00; }
+
+/* --- hero --- */
+.hero-clean { background: #fff; }
+.hero-clean .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: clamp(40px, 6vw, 88px); }
+.hero-clean .hero-inner { padding: 0; }
+.hero-clean .eyebrow { display: flex; align-items: center; gap: 12px; margin: 0 0 22px; padding: 0; background: none; border-radius: 0; color: var(--gold-ink); font-size: 15px; font-weight: 600; letter-spacing: .01em; text-transform: none; }
+.hero-clean .eyebrow::before { content: ''; flex: none; width: 28px; height: 2px; background: var(--gold-line); transform: rotate(-12deg); }
+.hero-clean h1 { color: var(--navy); font-size: clamp(40px, 5.4vw, 64px); font-weight: 600; line-height: 1.07; letter-spacing: -.02em; }
+.hero-clean h1 .word { background: none; -webkit-text-fill-color: currentColor; color: var(--navy); animation: wordUp .8s var(--ease) both; animation-delay: calc(.1s + var(--i) * .09s); }
+.hero-clean p.lead { max-width: 30em; margin: 22px 0 34px; font-size: clamp(17px, 1.6vw, 19px); line-height: 1.6; color: #4A5470; }
+.hero-clean .hero-actions { gap: 14px; }
+.hero-clean .btn { border-radius: 6px; padding: 14px 26px; }
+.btn-navy { background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-navy:hover:not([disabled]) { background: #0E1836; }
+.btn-line { background: transparent; border-color: var(--navy); color: var(--navy); }
+.btn-line:hover:not([disabled]) { border-color: var(--gold-line); box-shadow: inset 0 -3px 0 var(--gold-line); }
+.hero-clean .hero-trust { gap: 8px 28px; margin-top: 36px; color: var(--navy); font-weight: 500; }
+.hero-clean .hero-trust li::before { width: 16px; height: 2px; border-radius: 0; background: var(--gold-line); transform: rotate(-12deg); }
+.hero-clean .hero-link { color: var(--navy); text-decoration-color: var(--gold-line); text-decoration-thickness: 2px; }
+.hero-clean .hero-link:hover { text-decoration-color: var(--navy); }
+
+/* --- the picture: portrait, left edge cut on the same slant as the glowing line --- */
+.hero-clean .hero-art { --clip-full: polygon(14% 0, 100% 0, 100% 100%, 6% 100%); --clip-start: polygon(14% 0, 14% 0, 6% 100%, 6% 100%);
+  position: relative; width: 100%; max-width: 500px; aspect-ratio: 5 / 6; justify-self: end; }
+.hero-clean .hero-photo { position: absolute; inset: 0; width: auto; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; translate: none; overflow: hidden; background: #EEF1F7;
+  clip-path: var(--clip-full); animation: photoWipe 1.2s .55s var(--ease) both; }
+.hero-clean .hero-photo img { object-fit: cover; object-position: 72% center; }
+.hero-clean .hero-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 62%, rgba(20, 34, 74, .38)); pointer-events: none; }
+.hero-caption { position: absolute; z-index: 1; left: 14%; bottom: 6%; display: flex; align-items: center; gap: 12px; padding: 12px 18px 12px 14px; background: #fff; border-left: 3px solid var(--gold-line); border-radius: 2px; color: var(--navy); box-shadow: 0 10px 30px rgba(20, 34, 74, .18); }
+.hero-caption strong { display: block; font-size: 14px; line-height: 1.25; }
+.hero-caption small { display: block; font-size: 12.5px; color: var(--muted); }
+
+/* --- the line: soft glow, grows from the top once on load --- */
+.hero-divider { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 0 4px rgba(245, 184, 46, .85)) drop-shadow(0 0 16px rgba(245, 184, 46, .45)); transform-origin: 50% 0; animation: lineGrow 1.1s .3s var(--ease) both; }
+.hero-line-m { display: none; }
+@keyframes lineGrow { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes photoWipe { from { clip-path: var(--clip-start); } to { clip-path: var(--clip-full); } }
+
+/* --- tablet / phone: photo goes under the text, line becomes a gently tilted horizontal --- */
+@media (max-width: 860px) {
+  .hero-clean .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-clean .hero-art { --clip-full: polygon(0 7%, 100% 0, 100% 100%, 0 100%); --clip-start: polygon(0 7%, 0 7%, 0 100%, 0 100%);
+    max-width: none; aspect-ratio: 4 / 3; justify-self: stretch; margin-top: 14px; }
+  .hero-clean .hero-photo img { object-position: 70% 30%; }
+  .hero-clean .hero-caption { left: 16px; bottom: 16px; }
+  .hero-divider { display: none; }
+  .hero-line-m { display: block; position: absolute; left: 0; right: 0; top: calc(3.5% - 14px); height: 2px; border-radius: 2px; transform-origin: 0 50%;
+    background: linear-gradient(90deg, transparent, var(--gold-line) 18%, var(--gold-line) 82%, transparent); box-shadow: 0 0 10px rgba(245, 184, 46, .8), 0 0 24px rgba(245, 184, 46, .4); rotate: -3deg; animation: lineAcross 1s .3s var(--ease) both; }
+  @keyframes lineAcross { from { transform: scaleX(0); } to { transform: none; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-clean h1 .word, .hero-divider, .hero-clean .hero-photo, .hero-line-m { animation: none; }
+}
+
+/* --- consistency: swap leftover red/blue accents for the navy + gold palette --- */
+.eyebrow { color: var(--gold-ink); }
+.text-link:hover { color: var(--navy); text-decoration-color: var(--gold-line); }
+.btn-red { background: var(--gold-bright); color: var(--navy); } .btn-red:hover { background: var(--gold-line); }
+.section-head h2::after { height: 3px; width: 44px; border-radius: 2px; background: var(--gold-line); }
+.section-head[style*="center"] h2::after { margin-left: -22px; }
+.focus-card::before { background: conic-gradient(from var(--a), transparent 0 55%, var(--gold-line) 78%, #F6D98F 90%, transparent); }
