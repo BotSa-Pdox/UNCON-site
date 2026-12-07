@@ -736,3 +736,11 @@ body::before { content: ''; position: fixed; inset: 0 0 auto 0; height: 3px; z-i
   .hero-logo { animation: none; translate: var(--ox) -50%; rotate: none; }
   .hero-clean h1 .word, .btn-navy svg { transition: none; }
 }
+
+/* Hero logo: same size as before, now anchored to the text column so the
+   headline and copy sit on top of the transparent logo (aligned left, centred on the text block). */
+.hero-clean .hero-inner { position: relative; }
+.hero-clean .hero-inner .hero-logo { z-index: -1; left: 0; top: 50%; }
+@media (max-width: 860px) {
+  .hero-clean .hero-inner .hero-logo { left: 50%; top: 50%; }
+}

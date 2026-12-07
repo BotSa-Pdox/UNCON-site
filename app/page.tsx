@@ -33,8 +33,8 @@ export default async function HomePage() {
   return <PublicShell><main id="main">
     <section className="hero hero-split hero-clean">
       <div className="hero-bg" aria-hidden="true"><i /><i /><i /></div>
-      <HeroLogo />
       <div className="wrap hero-grid"><div className="hero-inner">
+        <HeroLogo />
         <p className="eyebrow">{copy.eyebrow}</p>
         <h1 aria-label={copy.title}>{copy.title.split(' ').map((w, i) => <span className="word" aria-hidden="true" style={{ ['--i' as string]: i }} key={i}>{w}&nbsp;</span>)}</h1>
         <p className="lead">{copy.intro}</p>
