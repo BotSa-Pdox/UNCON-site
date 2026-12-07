@@ -28,3 +28,9 @@ CREATE INDEX IF NOT EXISTS posts_status_published_idx ON posts (status, publishe
 CREATE TABLE IF NOT EXISTS media (id text PRIMARY KEY, filename text NOT NULL, mime text NOT NULL, size integer NOT NULL, data bytea NOT NULL, alt text NOT NULL DEFAULT '', created_at timestamptz NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS media_created_idx ON media (created_at DESC);
 INSERT INTO chat_settings (id) VALUES ('default') ON CONFLICT DO NOTHING;
+-- Project proposals submitted from the public website
+CREATE TABLE IF NOT EXISTS project_proposals (id text PRIMARY KEY, name text NOT NULL, email text NOT NULL, phone text NOT NULL DEFAULT '', organization text NOT NULL DEFAULT '', location text NOT NULL DEFAULT '', title text NOT NULL, category text NOT NULL DEFAULT 'Other', summary text NOT NULL, description text NOT NULL, beneficiaries text NOT NULL DEFAULT '', budget text NOT NULL DEFAULT '', timeline text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'new', created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS proposals_status_created_idx ON project_proposals (status, created_at DESC);
+-- AI project advisor reports (admin only)
+CREATE TABLE IF NOT EXISTS ai_recommendations (id text PRIMARY KEY, model text NOT NULL DEFAULT '', report jsonb NOT NULL DEFAULT '{}'::jsonb, sources jsonb NOT NULL DEFAULT '[]'::jsonb, input_counts jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS ai_recommendations_created_idx ON ai_recommendations (created_at DESC);

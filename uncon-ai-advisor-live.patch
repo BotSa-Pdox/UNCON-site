@@ -1,0 +1,265 @@
+diff --git a/app/admin/admin.css b/app/admin/admin.css
+index 570fad6..7b53155 100644
+--- a/app/admin/admin.css
++++ b/app/admin/admin.css
+@@ -104,3 +104,32 @@ textarea.adm-input { resize: vertical; line-height: 1.55; }
+ .ai-caveats { margin-top: 22px; padding: 16px 20px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; } .ai-caveats h3 { margin: 0 0 6px; } .ai-caveats ul { margin: 0 0 8px; padding-left: 20px; }
+ .ai-sources { columns: 2 320px; padding-left: 20px; } .ai-sources a { color: #1d4ed8; overflow-wrap: anywhere; }
+ @media print { .adm-side, .ai-toolbar, .ai-card footer { display: none !important; } .ai-card { break-inside: avoid; } }
++
++/* AI advisor: live progress */
++.ai-live { background: #fff; border: 1px solid #bfd3fb; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 28px rgba(37, 99, 235, .08); }
++.ai-stages { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 8px 22px; flex-wrap: wrap; align-items: center; font-weight: 700; font-size: 14px; color: var(--muted); }
++.ai-stages li { display: flex; align-items: center; gap: 8px; } .ai-stage-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #e9ecf3; font-size: 12px; transition: background .3s, color .3s; }
++.ai-stages .is-active { color: #1d4ed8; } .ai-stages .is-active .ai-stage-dot { background: #2563eb; color: #fff; animation: aiPulse 1.6s ease-out infinite; } .ai-stages .is-done { color: #166534; } .ai-stages .is-done .ai-stage-dot { background: #22c55e; color: #fff; }
++.ai-timer { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--muted); } @keyframes aiPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .45); } 100% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); } }
++.ai-live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 860px) { .ai-live-grid { grid-template-columns: 1fr; } }
++.ai-pane { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: #f8fafd; min-height: 250px; } .ai-pane h3 { display: flex; justify-content: space-between; margin: 0 0 10px; font-size: 15px; } .ai-pane h3 span { font-weight: 600; color: var(--muted); font-size: 13px; }
++.ai-files { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; display: grid; gap: 6px; }
++.ai-file { position: relative; overflow: hidden; display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; animation: aiSlide .4s ease-out both; }
++.ai-file-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #dbeafe; color: #1d4ed8; flex: none; } .ai-file-proposal .ai-file-icon { background: #fef3c7; color: #b45309; }
++.ai-file-text { flex: 1; min-width: 0; line-height: 1.3; } .ai-file-text small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
++.ai-file-check { color: #22c55e; opacity: 0; transition: opacity .3s .5s; } .ai-file:not(.is-scanning) .ai-file-check { opacity: 1; }
++.ai-file.is-scanning::after { content: ''; position: absolute; top: 0; bottom: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(37, 99, 235, .22), transparent); animation: aiScan 1s ease-in-out infinite; }
++@keyframes aiScan { from { left: -50%; } to { left: 110%; } } @keyframes aiSlide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
++.ai-wait { display: flex; align-items: center; gap: 10px; } .ai-dots { display: inline-flex; gap: 4px; } .ai-dots i { width: 7px; height: 7px; border-radius: 50%; background: #2563eb; animation: aiBounce 1s ease-in-out infinite; } .ai-dots i:nth-child(2) { animation-delay: .15s; } .ai-dots i:nth-child(3) { animation-delay: .3s; } @keyframes aiBounce { 50% { transform: translateY(-6px); opacity: .5; } }
++.ai-research { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: start; } @media (max-width: 520px) { .ai-research { grid-template-columns: 1fr; justify-items: center; } }
++.ai-radar { position: relative; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, #eff6ff, #dbeafe); border: 1px solid #bfd3fb; overflow: hidden; }
++.ai-ring { position: absolute; inset: 0; margin: auto; border: 1px solid rgba(37, 99, 235, .25); border-radius: 50%; } .ai-ring:nth-child(1) { width: 33%; height: 33%; } .ai-ring:nth-child(2) { width: 66%; height: 66%; } .ai-ring:nth-child(3) { width: 98%; height: 98%; }
++.ai-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(37, 99, 235, 0) 0 70%, rgba(37, 99, 235, .5) 100%); animation: aiSpin 2.4s linear infinite; }
++.ai-blip { position: absolute; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, .6); animation: aiPop .5s ease-out both, aiPulseBlip 2s 0.5s ease-out infinite; } @keyframes aiPop { from { transform: scale(0); } to { transform: scale(1); } } @keyframes aiPulseBlip { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, .6); } 100% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); } }
++.ai-topics { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .ai-topics li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; } .ai-topics strong { display: block; line-height: 1.3; } .ai-topics p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
++.ai-topic-state { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #e9ecf3; font-size: 12px; font-weight: 800; color: #fff; } .is-done .ai-topic-state { background: #22c55e; } .is-failed .ai-topic-state { background: #f59e0b; }
++.ai-spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #bfd3fb; border-top-color: #2563eb; animation: aiSpin .8s linear infinite; } .ai-idle { width: 8px; height: 8px; border-radius: 50%; background: #c1cadb; }
++.ai-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; } .ai-chips span { padding: 2px 9px; border-radius: 99px; background: #fff; border: 1px solid #bfd3fb; color: #1d4ed8; font-size: 12px; animation: aiPop .4s ease-out both; }
++.ai-write { margin-top: 16px; } .ai-write-bar { display: block; height: 6px; border-radius: 6px; background: #e9ecf3; position: relative; overflow: hidden; } .ai-write.is-on .ai-write-bar::after { content: ''; position: absolute; inset: 0; width: 40%; border-radius: 6px; background: linear-gradient(90deg, #2563eb, #60a5fa); animation: aiBar 1.4s ease-in-out infinite; } @keyframes aiBar { from { left: -40%; } to { left: 100%; } }
++.ai-write p { margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--muted); } .ai-write.is-on p { color: #1d4ed8; }
++@media (prefers-reduced-motion: reduce) { .ai-sweep, .ai-file.is-scanning::after, .ai-write.is-on .ai-write-bar::after { animation: none; } }
+diff --git a/app/api/admin/ai-recommendations/route.ts b/app/api/admin/ai-recommendations/route.ts
+index 29b1085..11804c2 100644
+--- a/app/api/admin/ai-recommendations/route.ts
++++ b/app/api/admin/ai-recommendations/route.ts
+@@ -13,14 +13,22 @@ export async function POST() {
+   if (!await isAdmin()) return fail('Please sign in as the site administrator.', 401)
+   if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) return fail('Add GOOGLE_GENERATIVE_AI_API_KEY to the server settings to use the AI advisor.', 503)
+   if (!await enforceKeyLimit('ai-advisor', 'admin', 6, 3600)) return fail('You have generated several reports in the last hour. Please try again later.', 429)
+-  try {
+-    const { report, sources, inputCounts } = await generateReport()
+-    const [row] = await db.insert(aiRecommendations).values({ id: randomUUID(), model: advisorModel, report: report as unknown as Record<string, unknown>, sources, inputCounts }).returning()
+-    return NextResponse.json({ ...row, createdAt: row.createdAt.toISOString() })
+-  } catch (error) {
+-    console.error('AI advisor failed', error)
+-    return fail(error instanceof Error && error.message.startsWith('The AI') ? error.message : 'The AI advisor could not finish. Please try again in a minute.', 500)
+-  }
++  // Stream progress as newline-delimited JSON so the admin page can show what the AI is doing.
++  const enc = new TextEncoder()
++  const stream = new ReadableStream({
++    async start(controller) {
++      const send = (event: unknown) => { try { controller.enqueue(enc.encode(`${JSON.stringify(event)}\n`)) } catch { /* client left */ } }
++      try {
++        const { report, sources, inputCounts } = await generateReport(send)
++        const [row] = await db.insert(aiRecommendations).values({ id: randomUUID(), model: advisorModel, report: report as unknown as Record<string, unknown>, sources, inputCounts }).returning()
++        send({ type: 'done', id: row.id })
++      } catch (error) {
++        console.error('AI advisor failed', error)
++        send({ type: 'error', message: error instanceof Error && error.message.startsWith('The AI') ? error.message : 'The AI advisor could not finish. Please try again in a minute.' })
++      } finally { try { controller.close() } catch { /* already closed */ } }
++    },
++  })
++  return new Response(stream, { headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store, no-transform', 'X-Accel-Buffering': 'no' } })
+ }
+ 
+ export async function DELETE(request: Request) {
+diff --git a/components/admin/advisor-live.tsx b/components/admin/advisor-live.tsx
+new file mode 100644
+index 0000000..83c90bb
+--- /dev/null
++++ b/components/admin/advisor-live.tsx
+@@ -0,0 +1,40 @@
++'use client'
++
++import { useEffect, useRef } from 'react'
++import { Check, FileText, Lightbulb } from 'lucide-react'
++
++export type LiveState = {
++  files: { kind: 'project' | 'proposal'; title: string }[]; shown: number; communities: number
++  research: Record<string, { label: string; state: 'active' | 'done' | 'failed'; sources: string[]; count: number }>
++  writing: boolean
++}
++export const emptyLive: LiveState = { files: [], shown: 0, communities: 0, research: {}, writing: false }
++const topics = ['needs', 'context', 'funding']
++
++export function AdvisorLive({ live, elapsed }: { live: LiveState; elapsed: number }) {
++  const list = useRef<HTMLUListElement>(null)
++  useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' }) }, [live.shown])
++  const readingDone = live.files.length > 0 && live.shown >= live.files.length
++  const researchDone = topics.every((t) => live.research[t] && live.research[t].state !== 'active')
++  const totalSources = Object.values(live.research).reduce((n, r) => n + r.count, 0)
++  const blips = Object.values(live.research).flatMap((r) => r.sources).slice(0, 14)
++  const stage = live.writing ? 2 : readingDone || Object.keys(live.research).length ? 1 : 0
++  const stages = ['Read your records', 'Research Nepal', 'Write recommendations']
++  return <div className="ai-live" role="status" aria-live="polite">
++    <ol className="ai-stages">{stages.map((s, i) => { const done = i < stage || (i === 0 && readingDone) || (i === 1 && researchDone); return <li key={s} className={done ? 'is-done' : i === stage ? 'is-active' : ''}><span className="ai-stage-dot">{done ? <Check size={14} aria-hidden="true" /> : i + 1}</span>{s}</li> })}<li className="ai-timer">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</li></ol>
++    <div className="ai-live-grid">
++      <section className="ai-pane"><h3>Reading UNCON’s records <span>{Math.min(live.shown, live.files.length)}/{live.files.length || '…'}</span></h3>
++        {live.files.length === 0 ? <p className="adm-hint ai-wait"><span className="ai-dots"><i /><i /><i /></span> Opening your projects and proposals</p> :
++          <ul className="ai-files" ref={list}>{live.files.slice(0, live.shown).map((f, i, arr) => <li key={i} className={`ai-file ai-file-${f.kind}${i === arr.length - 1 && !readingDone ? ' is-scanning' : ''}`}><span className="ai-file-icon">{f.kind === 'project' ? <FileText size={16} aria-hidden="true" /> : <Lightbulb size={16} aria-hidden="true" />}</span><span className="ai-file-text"><small>{f.kind === 'project' ? 'Past project' : 'Proposal'}</small>{f.title}</span><Check className="ai-file-check" size={16} aria-hidden="true" /></li>)}</ul>}
++        {live.communities > 0 && readingDone && <p className="adm-hint">Also noted {live.communities} communit{live.communities === 1 ? 'y' : 'ies'} UNCON works with.</p>}
++      </section>
++      <section className="ai-pane"><h3>Researching Nepal <span>{totalSources} sources</span></h3>
++        <div className="ai-research">
++          <div className="ai-radar" aria-hidden="true"><span className="ai-ring" /><span className="ai-ring" /><span className="ai-ring" /><span className="ai-sweep" />{blips.map((b, i) => <span key={`${b}-${i}`} className="ai-blip" style={{ left: `${50 + 38 * Math.cos(i * 2.4)}%`, top: `${50 + 38 * Math.sin(i * 2.4) * (0.55 + (i % 3) * 0.18)}%` }} />)}</div>
++          <ul className="ai-topics">{topics.map((t) => { const r = live.research[t]; return <li key={t} className={r ? `is-${r.state}` : ''}><span className="ai-topic-state">{r?.state === 'done' ? <Check size={14} aria-hidden="true" /> : r?.state === 'failed' ? '!' : <i className={r ? 'ai-spin' : 'ai-idle'} />}</span><div><strong>{r?.label || { needs: 'Documented needs by sector', context: 'Conditions in your communities', funding: 'Government and donor priorities, cost benchmarks' }[t]}</strong>{r && r.state !== 'active' && <p>{r.state === 'failed' ? 'No results found for this topic.' : `${r.count} source${r.count === 1 ? '' : 's'} read`}</p>}{r && r.sources.length > 0 && <div className="ai-chips">{r.sources.map((s, i) => <span key={i} style={{ animationDelay: `${i * 120}ms` }}>{s}</span>)}</div>}</div></li> })}</ul>
++        </div>
++      </section>
++    </div>
++    <div className={`ai-write${live.writing ? ' is-on' : ''}`}><span className="ai-write-bar" /><p>{live.writing ? 'Comparing everything and writing your recommendations…' : researchDone && readingDone ? 'Research complete. Preparing to write…' : 'The AI will start writing once it has read your records and finished researching.'}</p></div>
++  </div>
++}
+diff --git a/components/admin/advisor-panel.tsx b/components/admin/advisor-panel.tsx
+index b406102..7cbf66e 100644
+--- a/components/admin/advisor-panel.tsx
++++ b/components/admin/advisor-panel.tsx
+@@ -3,10 +3,10 @@
+ import Link from 'next/link'
+ import { useRouter } from 'next/navigation'
+ import { useEffect, useState } from 'react'
+-import type { Recommendation, Report, Source } from '@/lib/ai-advisor'
++import type { AdvisorEvent, Recommendation, Report, Source } from '@/lib/ai-advisor'
++import { AdvisorLive, emptyLive, type LiveState } from '@/components/admin/advisor-live'
+ 
+ export type ReportRow = { id: string; model: string; report: Report; sources: Source[]; inputCounts: Record<string, number>; createdAt: string }
+-const steps = ['Reading your proposals and past projects…', 'Searching for current needs in Nepal…', 'Checking local conditions and funding priorities…', 'Comparing ideas and writing recommendations…']
+ const when = (iso: string) => new Date(iso).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+ const verdictLabel = { recommend: 'Recommend', consider: 'Consider', hold: 'Hold' } as const
+ 
+@@ -47,19 +47,47 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
+   const router = useRouter()
+   const [selected, setSelected] = useState(reports[0]?.id || '')
+   const [busy, setBusy] = useState(false)
+-  const [step, setStep] = useState(0)
++  const [live, setLive] = useState<LiveState>(emptyLive)
++  const [elapsed, setElapsed] = useState(0)
+   const [error, setError] = useState('')
+   const [copied, setCopied] = useState(false)
+-  useEffect(() => { if (!busy) return; const t = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 1)), 9000); return () => clearInterval(t) }, [busy])
++  useEffect(() => {
++    if (!busy) return
++    const t0 = Date.now()
++    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000)
++    const reveal = setInterval(() => setLive((l) => (l.shown < l.files.length ? { ...l, shown: l.shown + 1 } : l)), 380)
++    return () => { clearInterval(timer); clearInterval(reveal) }
++  }, [busy])
++  function onEvent(e: AdvisorEvent) {
++    setLive((l) => {
++      if (e.type === 'context') return { ...l, communities: e.communities, files: [...e.projects.map((title) => ({ kind: 'project' as const, title })), ...e.proposals.map((title) => ({ kind: 'proposal' as const, title }))].slice(0, 40) }
++      if (e.type === 'research-start') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: 'active', sources: [], count: 0 } } }
++      if (e.type === 'research-done') return { ...l, research: { ...l.research, [e.topic]: { label: e.label, state: e.ok ? 'done' : 'failed', sources: e.sources, count: e.count } } }
++      if (e.type === 'writing') return { ...l, writing: true, shown: l.files.length }
++      return l
++    })
++  }
+   const row = reports.find((r) => r.id === selected) || reports[0]
+ 
+   async function generate() {
+-    setBusy(true); setStep(0); setError('')
++    setBusy(true); setLive(emptyLive); setElapsed(0); setError('')
+     try {
+       const res = await fetch('/api/admin/ai-recommendations', { method: 'POST' })
+-      const data = await res.json().catch(() => ({}))
+-      if (!res.ok) throw new Error(data.error || 'Something went wrong.')
+-      setSelected(data.id); router.refresh()
++      if (!res.ok || !res.body) throw new Error((await res.json().catch(() => ({}))).error || 'Something went wrong.')
++      const reader = res.body.getReader(); const decoder = new TextDecoder(); let buffer = ''; let finished = false
++      for (;;) {
++        const { value, done } = await reader.read()
++        if (done) break
++        buffer += decoder.decode(value, { stream: true })
++        const lines = buffer.split('\n'); buffer = lines.pop() || ''
++        for (const line of lines) {
++          if (!line.trim()) continue
++          const e = JSON.parse(line)
++          if (e.type === 'error') throw new Error(e.message)
++          if (e.type === 'done') { finished = true; setSelected(e.id); router.refresh() } else onEvent(e)
++        }
++      }
++      if (!finished) throw new Error('The connection was interrupted before the report finished. Please try again.')
+     } catch (e) { setError(e instanceof Error ? e.message : 'Something went wrong.') } finally { setBusy(false) }
+   }
+   async function remove() {
+@@ -74,7 +102,7 @@ export function AdvisorPanel({ reports }: { reports: ReportRow[] }) {
+       {reports.length > 0 && <select className="adm-input ai-select" aria-label="Choose a report" value={row?.id} onChange={(e) => setSelected(e.target.value)}>{reports.map((r) => <option key={r.id} value={r.id}>{when(r.createdAt)}</option>)}</select>}
+       {row && <><button type="button" className="adm-btn" onClick={copy}>{copied ? 'Copied' : 'Copy as text'}</button><button type="button" className="adm-btn" onClick={() => window.print()}>Print / save PDF</button><button type="button" className="adm-btn adm-btn-danger" onClick={remove}>Delete</button></>}
+     </div>
+-    {busy && <div className="ai-progress" role="status"><span className="ai-spinner" aria-hidden="true" /><div><strong>{steps[step]}</strong><p className="adm-hint">Research takes about 30–60 seconds. Please keep this page open.</p></div></div>}
++    {busy && <AdvisorLive live={live} elapsed={elapsed} />}
+     {error && <p className="adm-error" role="alert">{error}</p>}
+     {!row && !busy && <div className="adm-empty"><p>No reports yet. Click “Generate recommendations” to have the AI review your proposals and past projects and research Nepal.</p></div>}
+     {row && <div className="ai-report">
+diff --git a/lib/ai-advisor.ts b/lib/ai-advisor.ts
+index 3a0fbe1..976b558 100644
+--- a/lib/ai-advisor.ts
++++ b/lib/ai-advisor.ts
+@@ -12,6 +12,12 @@ export type Recommendation = {
+ export type ProposalReview = { proposalId: string; title: string; verdict: 'recommend' | 'consider' | 'hold'; score: number; reasoning: string; improvements: string[] }
+ export type Report = { overview: string; keyFindings: string[]; recommendations: Recommendation[]; proposalReviews: ProposalReview[]; caveats: string[] }
+ export type Source = { title: string; url: string }
++export type AdvisorEvent =
++  | { type: 'context'; projects: string[]; proposals: string[]; communities: number }
++  | { type: 'research-start'; topic: string; label: string }
++  | { type: 'research-done'; topic: string; label: string; ok: boolean; count: number; sources: string[] }
++  | { type: 'writing'; attempt: number }
++const topicLabels: Record<string, string> = { needs: 'Documented needs by sector', context: 'Conditions in your communities', funding: 'Government and donor priorities, cost benchmarks' }
+ 
+ // Override with GEMINI_RESEARCH_MODEL (or GEMINI_CHAT_MODEL) if you want a different Gemini model.
+ export const advisorModel = process.env.GEMINI_RESEARCH_MODEL || process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash'
+@@ -31,7 +37,8 @@ async function loadContext() {
+   return { done, props, comms }
+ }
+ 
+-async function research(topic: string, prompt: string) {
++async function research(topic: string, prompt: string, emit: (e: AdvisorEvent) => void) {
++  emit({ type: 'research-start', topic, label: topicLabels[topic] })
+   const result = await generateText({
+     model: google(advisorModel),
+     tools: { google_search: google.tools.googleSearch({}) },
+@@ -41,6 +48,7 @@ async function research(topic: string, prompt: string) {
+     abortSignal: AbortSignal.timeout(32_000),
+   }).catch((error) => { console.error(`Research step "${topic}" failed`, error); return null })
+   const sources: Source[] = (result?.sources ?? []).flatMap((s: any) => (s?.sourceType === 'url' && typeof s.url === 'string' ? [{ title: clip(s.title, 140) || new URL(s.url).hostname, url: s.url }] : []))
++  emit({ type: 'research-done', topic, label: topicLabels[topic], ok: Boolean(result?.text?.trim()), count: sources.length, sources: sources.slice(0, 6).map((s) => clip(s.title, 32)) })
+   return { topic, notes: result?.text?.trim() || '(no research results for this topic)', sources }
+ }
+ 
+@@ -63,17 +71,19 @@ function normalize(raw: any, validIds: Map<string, string>): Report {
+   return { overview: clip(raw?.overview, 1500), keyFindings: list(raw?.keyFindings, 8, 360), recommendations: recs, proposalReviews: reviews, caveats: list(raw?.caveats, 6, 300) }
+ }
+ 
+-export async function generateReport() {
++export async function generateReport(emit: (e: AdvisorEvent) => void = () => {}) {
+   const { done, props, comms } = await loadContext()
++  emit({ type: 'context', projects: done.map((p) => clip(p.title, 90)), proposals: props.map((p) => clip(p.title, 90)), communities: comms.length })
++  const run = (topic: string, prompt: string) => research(topic, prompt, emit)
+   const doneText = done.length ? done.map((p) => `- ${p.title} | ${p.category} | ${p.status} | ${p.location} | ${clip(p.excerpt, 200)}${p.duration ? ` | duration ${p.duration}` : ''}`).join('\n') : '(no past projects recorded yet)'
+   const commText = comms.map((c) => `- ${c.name} (${c.location}): ${clip(c.summary, 160)}`).join('\n') || '(none)'
+   const places = [...new Set([...done.map((p) => p.location), ...props.map((p) => p.location), ...comms.map((c) => c.location)].map((l) => clip(l, 60)).filter(Boolean))].slice(0, 8).join('; ') || 'Chitwan and Bagmati Province'
+   const areas = [...new Set([...done.map((p) => p.category), ...props.map((p) => p.category)].map((c) => clip(c, 40)).filter(Boolean))].slice(0, 8).join('; ') || 'education, health care, hunger and poverty relief'
+ 
+   const findings = await Promise.all([
+-    research('needs', `What are the biggest current, documented development needs in Nepal in these areas: ${areas}? Give the latest statistics (2023-2026) and name the districts or provinces with the largest gaps.`),
+-    research('context', `Which of these places in Nepal need what most right now: ${places}? Look for local conditions, recent disasters or floods, migration, school and health-facility gaps, and recent news or reports.`),
+-    research('funding', `What are Nepal's current government and donor priorities (SDG 2030 progress, education and health policy, federal and local government programs, INGO and NGO focus areas) that a small volunteer-run US-Nepal NGO could align with? Also give realistic cost benchmarks in USD for community projects in Nepal such as school libraries, scholarships, health camps, and food or livelihood programs.`),
++    run('needs', `What are the biggest current, documented development needs in Nepal in these areas: ${areas}? Give the latest statistics (2023-2026) and name the districts or provinces with the largest gaps.`),
++    run('context', `Which of these places in Nepal need what most right now: ${places}? Look for local conditions, recent disasters or floods, migration, school and health-facility gaps, and recent news or reports.`),
++    run('funding', `What are Nepal's current government and donor priorities (SDG 2030 progress, education and health policy, federal and local government programs, INGO and NGO focus areas) that a small volunteer-run US-Nepal NGO could align with? Also give realistic cost benchmarks in USD for community projects in Nepal such as school libraries, scholarships, health camps, and food or livelihood programs.`),
+   ])
+   const sources = [...new Map(findings.flatMap((f) => f.sources).map((s) => [s.url, s])).values()].slice(0, 30)
+   const researchText = findings.map((f) => `### Research: ${f.topic}\n${f.notes}`).join('\n\n')
+@@ -93,6 +103,7 @@ Return ONLY one JSON object, with no markdown fences, in exactly this shape:
+ 
+   let report: Report | null = null
+   for (let attempt = 0; attempt < 2 && !report; attempt++) {
++    emit({ type: 'writing', attempt })
+     try {
+       const { text } = await generateText({ model: google(advisorModel), system, prompt: attempt ? `${prompt}\n\nYour previous reply was not valid JSON. Reply with the JSON object only.` : prompt, maxOutputTokens: 7000, temperature: 0.4, abortSignal: AbortSignal.timeout(attempt ? 20_000 : 28_000) })
+       const parsed = normalize(parseJson(text), new Map(props.map((p) => [p.id, p.title])))
