@@ -10,7 +10,8 @@
     "db:setup": "node scripts/db-setup.mjs",
     "predev": "node scripts/db-setup.mjs --soft",
     "prebuild": "node scripts/db-setup.mjs --soft",
-    "db:import-legacy": "node scripts/import-legacy-content.mjs"
+    "db:import-legacy": "node scripts/import-legacy-content.mjs",
+    "db:migrate-from-neon": "node scripts/migrate-from-neon.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.128",
@@ -23,17 +24,17 @@
     "@tiptap/pm": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
-    "@vercel/analytics": "1.6.1",
     "ai": "^7.0.183",
     "better-auth": "^1.7.28",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
+    "kysely": "^0.29.9",
     "lucide-react": "^1.16.0",
     "mammoth": "^1.13.0",
+    "mysql2": "^3.24.6",
     "next": "16.4.6",
     "pdf-parse": "^2.4.5",
-    "pg": "^8.23.1",
     "react": "^19",
     "react-dom": "^19",
     "sanitize-html": "^2.18.2",
@@ -44,10 +45,10 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^24",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/sanitize-html": "^2.16.2",
+    "pg": "^8.23.1",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.3",
     "typescript": "5.7.3"

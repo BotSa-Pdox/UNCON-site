@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { desc, ilike, sql } from 'drizzle-orm'
+import { desc, like, sql } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { media } from '@/lib/db/schema'
@@ -12,8 +12,8 @@ export async function GET(request: Request) {
   const denied = await requireAdminApi(); if (denied) return denied
   const q = (new URL(request.url).searchParams.get('q') || '').trim().slice(0, 80).replace(/[%_\\]/g, '\\$&')
   const rows = await db.select({ id: media.id, filename: media.filename, mime: media.mime, size: media.size, alt: media.alt, createdAt: media.createdAt })
-    .from(media).where(q ? ilike(media.filename, `%${q}%`) : undefined).orderBy(desc(media.createdAt)).limit(300)
-  const [{ total }] = await db.select({ total: sql<number>`coalesce(sum(${media.size}), 0)::int` }).from(media)
+    .from(media).where(q ? like(media.filename, `%${q}%`) : undefined).orderBy(desc(media.createdAt)).limit(300)
+  const [{ total }] = await db.select({ total: sql<number>`coalesce(sum(${media.size}), 0)`.mapWith(Number) }).from(media)
   return NextResponse.json({ items: rows.map((row) => ({ ...row, url: `/api/media/${row.id}` })), totalBytes: total })
 }
 

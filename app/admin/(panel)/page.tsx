@@ -8,8 +8,8 @@ export const metadata = { title: 'Dashboard' }
 
 export default async function DashboardPage() {
   const [[postStats], [projectStats], [mediaStats], [inbox], recent, [proposalStats]] = await Promise.all([
-    db.select({ published: sql<number>`count(*) filter (where ${posts.status} = 'published')::int`, drafts: sql<number>`count(*) filter (where ${posts.status} <> 'published')::int` }).from(posts),
-    db.select({ published: sql<number>`count(*) filter (where ${projects.published})::int`, drafts: sql<number>`count(*) filter (where not ${projects.published})::int` }).from(projects),
+    db.select({ published: sql<number>`coalesce(sum(${posts.status} = 'published'), 0)`.mapWith(Number), drafts: sql<number>`coalesce(sum(${posts.status} <> 'published'), 0)`.mapWith(Number) }).from(posts),
+    db.select({ published: sql<number>`coalesce(sum(${projects.published}), 0)`.mapWith(Number), drafts: sql<number>`coalesce(sum(not ${projects.published}), 0)`.mapWith(Number) }).from(projects),
     db.select({ total: count() }).from(media),
     db.select({ total: count() }).from(contactSubmissions).where(eq(contactSubmissions.status, 'new')),
     db.select({ id: posts.id, title: posts.title, status: posts.status, updatedAt: posts.updatedAt }).from(posts).orderBy(desc(posts.updatedAt)).limit(5),

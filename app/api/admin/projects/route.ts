@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq, ilike, or, type SQL } from 'drizzle-orm'
+import { and, desc, eq, like, or, type SQL } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { projects } from '@/lib/db/schema'
@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 100).replace(/[%_\\]/g, '\\$&')
   const status = url.searchParams.get('status')
   const conditions: Array<SQL | undefined> = [
-    q ? or(ilike(projects.title, `%${q}%`), ilike(projects.location, `%${q}%`)) : undefined,
+    q ? or(like(projects.title, `%${q}%`), like(projects.location, `%${q}%`)) : undefined,
     status === 'draft' ? eq(projects.published, false) : status === 'published' ? eq(projects.published, true) : undefined,
   ].filter((c): c is SQL => Boolean(c))
   try {
@@ -31,7 +31,8 @@ export async function POST(request: Request) {
     const id = randomUUID()
     const slug = await uniqueSlug(projects, projects.slug, projects.id, input.slugInput, `project-${id.slice(0, 8)}`)
     const { slugInput: _slugInput, ...values } = input
-    const [row] = await db.insert(projects).values({ ...values, id, slug, userId: 'site-admin' }).returning()
+    await db.insert(projects).values({ ...values, id, slug, userId: 'site-admin' })
+    const [row] = await db.select().from(projects).where(eq(projects.id, id)).limit(1)
     revalidateSite()
     return NextResponse.json(row, { status: 201 })
   } catch (error) { console.error('project create failed', error); return fail('Unable to save this project. Please try again.', 500) }

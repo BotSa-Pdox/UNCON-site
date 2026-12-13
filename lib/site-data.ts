@@ -18,7 +18,7 @@ export function getPageCopy(section: string): Promise<PageCopy> {
 }
 
 // A post is public when it is published and its publish date has arrived (future dates act as scheduling).
-const livePost = () => and(eq(posts.status, 'published'), lte(posts.publishedAt, sql`now()`))
+const livePost = () => and(eq(posts.status, 'published'), lte(posts.publishedAt, sql`now(3)`))
 const listColumns = { id: posts.id, slug: posts.slug, title: posts.title, excerpt: posts.excerpt, featuredImage: posts.featuredImage, author: posts.author, category: posts.category, publishedAt: posts.publishedAt }
 
 export type PostCard = Awaited<ReturnType<typeof getPublishedPosts>>[number]

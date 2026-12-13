@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, desc, eq } from 'drizzle-orm'
+import { and, desc, eq, ne } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { chatSettings, communities, contactSubmissions, galleryImages, knowledgeEntries, siteContent, teamMembers } from '@/lib/db/schema'
@@ -52,14 +52,14 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
         const page = body[section]
         if (!page || typeof page !== 'object' || Array.isArray(page)) continue
         const content = Object.fromEntries(['eyebrow', 'title', 'intro', 'body', 'imageUrl', 'videoUrl'].map((key) => [key, cleanText(page[key], key === 'body' ? 6000 : 3000)]))
-        await db.insert(siteContent).values({ id: randomUUID(), section, content, userId: 'site-admin', updatedAt: new Date() }).onConflictDoUpdate({ target: siteContent.section, set: { content, userId: 'site-admin', updatedAt: new Date() } })
+        await db.insert(siteContent).values({ id: randomUUID(), section, content, userId: 'site-admin', updatedAt: new Date() }).onDuplicateKeyUpdate({ set: { content, userId: 'site-admin', updatedAt: new Date() } })
       }
       revalidateSite()
       return NextResponse.json({ message: 'Page content saved.' })
     }
     if (resource === 'assistant') {
       const values = { id: 'default', botName: cleanText(body.botName, 80) || 'UNCON Guide', welcomeMessage: cleanText(body.welcomeMessage, 500), systemPrompt: cleanText(body.systemPrompt, 2000), enabled: body.enabled !== false, userId: 'site-admin', updatedAt: new Date() }
-      await db.insert(chatSettings).values(values).onConflictDoUpdate({ target: chatSettings.id, set: values })
+      await db.insert(chatSettings).values(values).onDuplicateKeyUpdate({ set: values })
       revalidateSite()
       return NextResponse.json({ message: 'Assistant settings saved.' })
     }
@@ -79,15 +79,18 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
       if (resource === 'communities') {
         const values = { id, slug: cleanText(item.slug, 120).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, ''), name: cleanText(item.name, 180), location: cleanText(item.location, 120), summary: cleanText(item.summary, 2000), imageUrl: cleanImage(item.imageUrl), projectSlugs: Array.isArray(item.projectSlugs) ? item.projectSlugs.slice(0, 30).map((value: unknown) => cleanText(value, 120)) : [], published, userId: 'site-admin', updatedAt: new Date() }
         if (!values.slug || !values.name || !values.location || !values.summary) return fail('Each community needs a name, slug, location and summary.')
-        await db.insert(communities).values(values).onConflictDoUpdate({ target: communities.id, set: values })
+        // MySQL upserts also fire on a duplicate slug, which would overwrite the other community. Check first.
+        const [clash] = await db.select({ id: communities.id }).from(communities).where(and(eq(communities.slug, values.slug), ne(communities.id, id))).limit(1)
+        if (clash) return fail('That slug is already in use. Choose a unique slug.')
+        await db.insert(communities).values(values).onDuplicateKeyUpdate({ set: values })
       } else if (resource === 'gallery') {
         const values = { id, title: cleanText(item.title, 180), category: cleanText(item.category, 80), imageUrl: cleanImage(item.imageUrl), altText: cleanText(item.altText, 300), location: cleanText(item.location, 120), published, userId: 'site-admin' }
         if (!values.title || !values.category || !values.imageUrl || !values.altText) return fail('Each gallery image needs a title, category, HTTPS/local image URL and descriptive alt text.')
-        await db.insert(galleryImages).values(values).onConflictDoUpdate({ target: galleryImages.id, set: values })
+        await db.insert(galleryImages).values(values).onDuplicateKeyUpdate({ set: values })
       } else if (resource === 'team') {
         const values = { id, name: cleanText(item.name, 120), role: cleanText(item.role, 120), bio: cleanText(item.bio, 1200), imageUrl: cleanImage(item.imageUrl), sortOrder: Number.isFinite(Number(item.sortOrder)) ? Math.trunc(Number(item.sortOrder)) : 0, published, userId: 'site-admin' }
         if (!values.name || !values.role) return fail('Each profile needs a verified name and role.')
-        await db.insert(teamMembers).values(values).onConflictDoUpdate({ target: teamMembers.id, set: values })
+        await db.insert(teamMembers).values(values).onDuplicateKeyUpdate({ set: values })
       } else if (resource === 'knowledge') {
         const content = cleanText(item.content, 120_000)
         const title = cleanText(item.title, 180)
@@ -98,13 +101,13 @@ export async function PUT(request: Request, { params }: { params: Promise<{ reso
         const chunks = reusable ? existing.chunks : splitIntoChunks(content)
         const embeddings = reusable ? existing.embeddings : await createEmbeddings(chunks)
         const values = { id, title, sourceType: cleanText(item.sourceType, 40) || 'text', sourceUrl: cleanText(item.sourceUrl, 2048), content, chunks, embeddings, enabled: item.enabled !== false, userId: 'site-admin', updatedAt: new Date() }
-        await db.insert(knowledgeEntries).values(values).onConflictDoUpdate({ target: knowledgeEntries.id, set: values })
+        await db.insert(knowledgeEntries).values(values).onDuplicateKeyUpdate({ set: values })
       }
     }
     revalidateSite()
     return NextResponse.json({ message: 'Changes saved.' })
   } catch (error) {
-    const message = error instanceof Error && /duplicate key/i.test(error.message) ? 'That slug is already in use. Choose a unique slug.' : 'Unable to save these changes. Check required fields and try again.'
+    const message = (error as { cause?: { code?: string } })?.cause?.code === 'ER_DUP_ENTRY' ? 'That slug is already in use. Choose a unique slug.' : 'Unable to save these changes. Check required fields and try again.'
     return fail(message, 400)
   }
 }

@@ -2,7 +2,7 @@ import { and, eq, ne } from 'drizzle-orm'
 import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { NextResponse } from 'next/server'
-import type { AnyPgColumn, PgTable } from 'drizzle-orm/pg-core'
+import type { AnyMySqlColumn, MySqlTable } from 'drizzle-orm/mysql-core'
 import { auth } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { slugify } from '@/lib/slug'
@@ -55,7 +55,7 @@ export function cleanDate(value: unknown) {
 }
 
 /** Make a slug unique within a table by appending -2, -3 … when needed. */
-export async function uniqueSlug(table: PgTable, slugColumn: AnyPgColumn, idColumn: AnyPgColumn, input: string, fallback: string, excludeId?: string) {
+export async function uniqueSlug(table: MySqlTable, slugColumn: AnyMySqlColumn, idColumn: AnyMySqlColumn, input: string, fallback: string, excludeId?: string) {
   const base = slugify(input) || fallback
   for (let attempt = 1; attempt < 200; attempt++) {
     const candidate = attempt === 1 ? base : `${base}-${attempt}`

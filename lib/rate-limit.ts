@@ -1,5 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { chatRateLimits } from '@/lib/db/schema'
 
@@ -21,12 +21,16 @@ export async function enforceRateLimit(request: Request, scope: string, limit = 
 }
 
 async function hit(key: string, limit: number, windowSeconds: number) {
-  const [row] = await db.insert(chatRateLimits).values({ key, windowStart: new Date(), requestCount: 1 })
-    .onConflictDoUpdate({ target: chatRateLimits.key, set: {
-      windowStart: sql`CASE WHEN ${chatRateLimits.windowStart} <= NOW() - (${windowSeconds} * INTERVAL '1 second') THEN NOW() ELSE ${chatRateLimits.windowStart} END`,
-      requestCount: sql`CASE WHEN ${chatRateLimits.windowStart} <= NOW() - (${windowSeconds} * INTERVAL '1 second') THEN 1 ELSE ${chatRateLimits.requestCount} + 1 END`,
-    } }).returning({ count: chatRateLimits.requestCount })
-  return row.count <= limit
+  const expired = sql`${chatRateLimits.windowStart} <= UTC_TIMESTAMP(3) - INTERVAL ${windowSeconds} SECOND`
+  // The transaction keeps the row locked between the upsert and the read.
+  const count = await db.transaction(async (tx) => {
+    // Order matters: MySQL assigns left to right, so the count must be updated before window_start.
+    await tx.execute(sql`INSERT INTO ${chatRateLimits} (\`key\`, window_start, request_count) VALUES (${key}, UTC_TIMESTAMP(3), 1)
+      ON DUPLICATE KEY UPDATE request_count = IF(${expired}, 1, request_count + 1), window_start = IF(${expired}, UTC_TIMESTAMP(3), window_start)`)
+    const [row] = await tx.select({ count: chatRateLimits.requestCount }).from(chatRateLimits).where(eq(chatRateLimits.key, key)).limit(1)
+    return row.count
+  })
+  return count <= limit
 }
 
 export function constantTimeEqual(left: string, right: string) {

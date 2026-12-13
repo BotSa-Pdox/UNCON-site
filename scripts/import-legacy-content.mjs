@@ -3,7 +3,7 @@
 // Admin > Media library and edit the post if you want to stop depending on the old website.
 import { readFileSync, existsSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import pg from 'pg'
+import mysql from 'mysql2/promise'
 
 for (const f of ['.env.local', '.env']) {
   if (!existsSync(f)) continue
@@ -38,16 +38,15 @@ const posts = [
     content: p('The Youth Club of Naurange Tole in Bharatpur 12, under the guidance of the Naurange Community Organization, organized a successful quiz competition.') },
 ]
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL?.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full') })
-await client.connect()
+const client = await mysql.createConnection({ uri: process.env.DATABASE_URL, charset: 'utf8mb4', timezone: 'Z' })
 let added = 0
 for (const post of posts) {
   const excerpt = text(post.content).slice(0, 180).replace(/\s+\S*$/, '') + '…'
-  const result = await client.query(
-    `INSERT INTO posts (id, slug, title, excerpt, content, featured_image, author, category, tags, status, published_at, user_id)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'[]','published',$9,'legacy-import') ON CONFLICT (slug) DO NOTHING`,
+  const [result] = await client.query(
+    `INSERT IGNORE INTO posts (id, slug, title, excerpt, content, featured_image, author, category, tags, status, published_at, user_id)
+     VALUES (?,?,?,?,?,?,?,?,'[]','published',?,'legacy-import')`,
     [randomUUID(), post.slug, post.title, excerpt, post.content, post.image, post.author, post.category, new Date(post.date + 'T12:00:00Z')])
-  added += result.rowCount
+  added += result.affectedRows
 }
 await client.end()
 console.log(`Imported ${added} post(s) (${posts.length - added} already existed).`)

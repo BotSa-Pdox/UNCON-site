@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs'
-import pg from 'pg'
+import mysql from 'mysql2/promise'
 
 for (const f of ['.env.local', '.env']) {
   if (!existsSync(f)) continue
@@ -13,9 +13,9 @@ const soft = process.argv.includes('--soft')
 const bail = (message) => { console.error(message); process.exit(soft ? 0 : 1) }
 const url = process.env.DATABASE_URL
 if (!url) bail('DATABASE_URL is missing (.env.local); skipping database setup.')
-const client = new pg.Client({ connectionString: url.replace(/sslmode=(require|prefer|verify-ca)/, 'sslmode=verify-full') })
+let connection
 try {
-  await client.connect()
-  await client.query(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'))
+  connection = await mysql.createConnection({ uri: url, charset: 'utf8mb4', multipleStatements: true })
+  await connection.query(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'))
   console.log('Database tables are ready.')
-} catch (error) { bail(`Database setup skipped: ${error.message}`) } finally { await client.end().catch(() => {}) }
+} catch (error) { bail(`Database setup skipped: ${error.message}`) } finally { await connection?.end().catch(() => {}) }

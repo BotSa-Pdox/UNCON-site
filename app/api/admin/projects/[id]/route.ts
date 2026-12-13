@@ -26,7 +26,8 @@ export async function PUT(request: Request, { params }: Ctx) {
     if (!existing) return fail('Project not found.', 404)
     const slug = await uniqueSlug(projects, projects.slug, projects.id, input.slugInput, existing.slug, id)
     const { slugInput: _slugInput, ...values } = input
-    const [row] = await db.update(projects).set({ ...values, slug, updatedAt: new Date() }).where(eq(projects.id, id)).returning()
+    await db.update(projects).set({ ...values, slug, updatedAt: new Date() }).where(eq(projects.id, id))
+    const [row] = await db.select().from(projects).where(eq(projects.id, id)).limit(1)
     revalidateSite()
     return NextResponse.json(row)
   } catch (error) { console.error('project update failed', error); return fail('Unable to save this project. Please try again.', 500) }
@@ -35,8 +36,8 @@ export async function PUT(request: Request, { params }: Ctx) {
 export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdminApi(); if (denied) return denied
   const { id } = await params
-  const deleted = await db.delete(projects).where(eq(projects.id, id)).returning({ id: projects.id })
-  if (!deleted.length) return fail('Project not found.', 404)
+  const [deleted] = await db.delete(projects).where(eq(projects.id, id))
+  if (!deleted.affectedRows) return fail('Project not found.', 404)
   revalidateSite()
   return NextResponse.json({ ok: true })
 }

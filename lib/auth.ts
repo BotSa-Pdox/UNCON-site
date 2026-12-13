@@ -1,4 +1,5 @@
 import { betterAuth } from 'better-auth'
+import { MysqlDialect } from 'kysely'
 import { pool } from '@/lib/db'
 
 if (process.env.NODE_ENV === 'production' && (process.env.BETTER_AUTH_SECRET || '').length < 32) {
@@ -6,7 +7,8 @@ if (process.env.NODE_ENV === 'production' && (process.env.BETTER_AUTH_SECRET || 
 }
 
 export const auth = betterAuth({
-  database: pool,
+  // Pass the dialect explicitly: handing Better Auth the raw mysql2 pool fails with "reading 'getConnection'".
+  database: { dialect: new MysqlDialect({ pool }), type: 'mysql', transaction: true },
   baseURL:
     process.env.BETTER_AUTH_URL ??
     (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` :

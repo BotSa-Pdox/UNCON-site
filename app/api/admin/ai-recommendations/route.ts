@@ -20,8 +20,9 @@ export async function POST() {
       const send = (event: unknown) => { try { controller.enqueue(enc.encode(`${JSON.stringify(event)}\n`)) } catch { /* client left */ } }
       try {
         const { report, sources, inputCounts } = await generateReport(send)
-        const [row] = await db.insert(aiRecommendations).values({ id: randomUUID(), model: advisorModel, report: report as unknown as Record<string, unknown>, sources, inputCounts }).returning()
-        send({ type: 'done', id: row.id })
+        const id = randomUUID()
+        await db.insert(aiRecommendations).values({ id, model: advisorModel, report: report as unknown as Record<string, unknown>, sources, inputCounts })
+        send({ type: 'done', id })
       } catch (error) {
         console.error('AI advisor failed', error)
         send({ type: 'error', message: error instanceof Error && error.message.startsWith('The AI') ? error.message : 'The AI advisor could not finish. Please try again in a minute.' })

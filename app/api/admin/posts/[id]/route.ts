@@ -26,7 +26,8 @@ export async function PUT(request: Request, { params }: Ctx) {
     if (!existing) return fail('Post not found.', 404)
     const slug = await uniqueSlug(posts, posts.slug, posts.id, input.slugInput, existing.slug, id)
     const publishedAt = input.status === 'published' ? input.publishedAt ?? existing.publishedAt ?? new Date() : input.publishedAt ?? existing.publishedAt
-    const [row] = await db.update(posts).set({ slug, title: input.title, excerpt: input.excerpt, content: input.content, featuredImage: input.featuredImage, author: input.author, category: input.category, tags: input.tags, status: input.status, publishedAt, updatedAt: new Date() }).where(eq(posts.id, id)).returning()
+    await db.update(posts).set({ slug, title: input.title, excerpt: input.excerpt, content: input.content, featuredImage: input.featuredImage, author: input.author, category: input.category, tags: input.tags, status: input.status, publishedAt, updatedAt: new Date() }).where(eq(posts.id, id))
+    const [row] = await db.select().from(posts).where(eq(posts.id, id)).limit(1)
     revalidateSite()
     return NextResponse.json(row)
   } catch (error) { console.error('post update failed', error); return fail('Unable to save this post. Please try again.', 500) }
@@ -35,8 +36,8 @@ export async function PUT(request: Request, { params }: Ctx) {
 export async function DELETE(_request: Request, { params }: Ctx) {
   const denied = await requireAdminApi(); if (denied) return denied
   const { id } = await params
-  const deleted = await db.delete(posts).where(eq(posts.id, id)).returning({ id: posts.id })
-  if (!deleted.length) return fail('Post not found.', 404)
+  const [deleted] = await db.delete(posts).where(eq(posts.id, id))
+  if (!deleted.affectedRows) return fail('Post not found.', 404)
   revalidateSite()
   return NextResponse.json({ ok: true })
 }
